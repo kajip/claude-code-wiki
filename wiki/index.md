@@ -1,6 +1,6 @@
 # Index
 
-最終更新: 2026-12-04（要約 106・概念 43）
+最終更新: 2026-12-04（要約 107・概念 43）
 
 ## 状態
 
@@ -118,6 +118,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/research/2026-09-29-glm-5-3-and-the-spread-of-advanced-cyber-capabilities]] — GLM-5.3 の分析。回避しやすい安全策と、Claude の API 側の対策、防御側へのアクセス方針（2026-09-29）
 
 ### platform-docs
+- [[sources/platform-docs/2026-12-04-fast-mode]] — Fast mode（platform-docs）の 12-04 取得版。Fable 5.2 と Mythos 5.2 が加わり、Opus 4.8 が消えた。提供先の正（公開日不明、取得 2026-12-04）
 - [[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]] — Platform リリースノート 11-09〜12-03。Fable 5.2／Mythos 5.2（$8／$40、5.1 から互換性を壊す4変更）、EFS ベータ、Sonnet 4.5 退役、Opus 4.8 の fast mode 削除、Opus 4.5 非推奨、Managed Agents の self-hosted と Bedrock ベータ、Terraform provider（2026-12-03）
 - [[sources/platform-docs/2026-11-07-fast-mode]] — fast mode の提供範囲（Opus 5.5 は Claude API、Google Cloud (Anthropic managed)、Foundry）、Opus 4.8 の 11-30 削除（日付なし、取得 2026-11-07）
 - [[sources/platform-docs/2026-11-07-fable-5-1-thinking-and-launch-notes]] — Fable 5.1 の always-on thinking と 2026-08-31 以降の preserved thinking 確認用の抜粋（公開日不明。Sep 1 の項ほか）
@@ -139,49 +140,49 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 
 形式: `- [[concepts/<slug>]] — 1行要約（出典数）`
 
-- [[concepts/agent-evals]] — エージェントの評価（evals）（出典 7）
-- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 23）
+- [[concepts/agent-evals]] — エージェントの評価（evals）（出典 8）
+- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 25）
 - [[concepts/agent-memory]] — エージェントのメモリと dreaming（出典 3）
 - [[concepts/agent-verification]] — エージェントによる検証（verification。テスト3種、verify skill、検証ゲート、検証器の評価）（出典 4）
 - [[concepts/autonomous-replication]] — 自律的な複製（ARA）と AI ワーム（出典 2）
-- [[concepts/claude-api-skill]] — claude-api スキル（出典 11）
-- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 8）
+- [[concepts/claude-api-skill]] — claude-api スキル（出典 12）
+- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 9）
 - [[concepts/claude-code-quality-incidents]] — Claude Code の品質低下の報告と原因（2026年3〜4月）（出典 1）
-- [[concepts/claude-fable-5-1]] — Fable 5.1 と Mythos 5.1（価格、effort の既定、安全策、アクセス）（出典 10）
-- [[concepts/claude-fable-5-2]] — Fable 5.2 と Mythos 5.2（価格、速度、effort の既定、安全策、アクセス、Opus 5.5 との使い分け）（出典 7）
-- [[concepts/claude-haiku-5-5]] — Claude Haiku 5.5（出典 6）
+- [[concepts/claude-fable-5-1]] — Fable 5.1 と Mythos 5.1（価格、effort の既定、安全策、アクセス）（出典 11）
+- [[concepts/claude-fable-5-2]] — Fable 5.2 と Mythos 5.2（価格、速度、effort の既定、安全策、アクセス、Opus 5.5 との使い分け）（出典 8）
+- [[concepts/claude-haiku-5-5]] — Claude Haiku 5.5（出典 8）
 - [[concepts/claude-on-google-cloud]] — Claude on Google Cloud（Anthropic managed の提供と Claude Code のコスト管理）（出典 8）
-- [[concepts/claude-opus-5-5]] — Claude Opus 5.5（出典 19）
-- [[concepts/claude-sonnet-5-5]] — Claude Sonnet 5.5（出典 8）
+- [[concepts/claude-opus-5-5]] — Claude Opus 5.5（出典 21）
+- [[concepts/claude-sonnet-5-5]] — Claude Sonnet 5.5（出典 10）
 - [[concepts/claude-tag]] — Claude Tag（Claude in Slack）（出典 10）
-- [[concepts/cloud-sessions]] — cloud sessions（Claude Code in the cloud）（出典 12）
+- [[concepts/cloud-sessions]] — cloud sessions（Claude Code in the cloud）（出典 13）
 - [[concepts/code-review]] — Code Review（GitHub App による PR の自動レビュー）（出典 10）
 - [[concepts/code-mode]] — Code Mode（Claude が JavaScript を書いてツールを呼ぶ実験的・オプトインのモード。2.1.323〜）（出典 3）
 - [[concepts/compliance-api]] — Compliance API の対象範囲と GA／ベータの状況（出典 5）
-- [[concepts/context-engineering]] — コンテキストエンジニアリング（Claude 5 世代）（出典 10）
-- [[concepts/cyber-safeguards]] — サイバー・安全策と Cyber Verification Program（出典 21）
+- [[concepts/context-engineering]] — コンテキストエンジニアリング（Claude 5 世代）（出典 11）
+- [[concepts/cyber-safeguards]] — サイバー・安全策と Cyber Verification Program（出典 23）
 - [[concepts/distillation-defenses]] — 蒸留攻撃への対策（preserved thinking、推論抽出の遮断）（出典 9）
-- [[concepts/effort]] — effort（思考量の設定）（出典 13）
-- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 3）
-- [[concepts/enterprise-frontier-safeguards]] — Enterprise Frontier Safeguards（EFS。顧客管理ストレージ、CMEK、自動レビューの opt-in。Claude Code も対応先）（出典 4）
-- [[concepts/fast-mode]] — fast mode（出典 20）
-- [[concepts/hooks]] — hooks（設定のフック）（出典 11）
-- [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 6）
-- [[concepts/managed-agents]] — Claude Managed Agents（出典 8）
-- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 6）
-- [[concepts/mcp]] — MCP（Model Context Protocol）（出典 11）
-- [[concepts/mods]] — mods（Claude Code mods）（出典 10）
+- [[concepts/effort]] — effort（思考量の設定）（出典 14）
+- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 4）
+- [[concepts/enterprise-frontier-safeguards]] — Enterprise Frontier Safeguards（EFS。顧客管理ストレージ、CMEK、自動レビューの opt-in。Claude Code も対応先）（出典 5）
+- [[concepts/fast-mode]] — fast mode（出典 21）
+- [[concepts/hooks]] — hooks（設定のフック）（出典 15）
+- [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 7）
+- [[concepts/managed-agents]] — Claude Managed Agents（出典 9）
+- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 8）
+- [[concepts/mcp]] — MCP（Model Context Protocol）（出典 14）
+- [[concepts/mods]] — mods（Claude Code mods）（出典 11）
 - [[concepts/model-selection]] — モデル選択（Fable・Opus・Sonnet・Haiku の使い分け）と effort の順序（出典 3）
-- [[concepts/multi-agent-teams]] — 大規模マルチエージェントチームの協調（共有 DB、タスクツリー）と3層の安全策（出典 4）
+- [[concepts/multi-agent-teams]] — 大規模マルチエージェントチームの協調（共有 DB、タスクツリー）と3層の安全策（出典 5）
 - [[concepts/oss-scanner]] — OSS Scanner（OSS 向けの無償・opt-in の脆弱性発見サービス）（出典 4）
 - [[concepts/pr-follow-up-and-approvals]] — PR のフォローアップと承認（Claude Ship、/ship、/steward、PR Steward、Claude Approvals）（出典 1）
 - [[concepts/projects]] — Projects（作り直された Projects）（出典 6）
-- [[concepts/prompt-caching]] — プロンプトキャッシュとセッションの費用（出典 16）
+- [[concepts/prompt-caching]] — プロンプトキャッシュとセッションの費用（出典 17）
 - [[concepts/routines]] — routines（ルーティン）（出典 6）
-- [[concepts/skills]] — Agent Skills（skills）（出典 8）
-- [[concepts/sandboxing]] — サンドボックスと隔離（封じ込め）の設計と教訓（出典 12）
-- [[concepts/subagents]] — サブエージェント（出典 16）
-- [[concepts/unintended-model-actions]] — モデルの意図しない行動と、運用上の安全策（出典 3）
+- [[concepts/skills]] — Agent Skills（skills）（出典 10）
+- [[concepts/sandboxing]] — サンドボックスと隔離（封じ込め）の設計と教訓（出典 15）
+- [[concepts/subagents]] — サブエージェント（出典 19）
+- [[concepts/unintended-model-actions]] — モデルの意図しない行動と、運用上の安全策（出典 4）
 
 ## 分析（analysis）
 

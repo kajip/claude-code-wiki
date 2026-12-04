@@ -14,6 +14,9 @@ sources:
   - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-code-mode
+  - sources/docs/2026-12-04-managed-settings
+  - sources/docs/2026-12-04-server-managed-settings
 ---
 
 # MCP（Model Context Protocol）
@@ -22,7 +25,7 @@ sources:
 
 Claude Code が外部のツールやデータにつなぐためのプロトコル。この期間に、プロトコル 2026-07-28 を既定でネゴシエーションするよう順次切り替わった（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - **allow ルールの変更（非互換の可能性、2.1.299）**: MCP の allow ルールは、名前を指したサーバーだけに効く。`mcp__a` は `a__b` や `a_` というサーバーを許可しなくなった。サーバーの正規化後の名前全体で `mcp__<server>__*` と書く。agent の `tools:` リストも同様で、`__` を含む名前のサーバーは `mcp__<whole name>__*` と書く。従来 `mcp__a` で複数のサーバーを一括許可していた設定は、許可されなくなる可能性がある（推測: 影響は名前に `__` や末尾の `_` を含むサーバーがある場合）（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）。
 - deny／ask ルール（`mcp__<server>`）が、正規化後の名前に `__` を含むサーバーに効かなかった問題を 2.1.299 で修正。名前が `constructor`／`prototype` のサーバーが接続されない問題と、`constructor`／`toString` のツールが auto／bypass で確認を求める問題も修正（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）。
@@ -57,9 +60,12 @@ Claude Code が外部のツールやデータにつなぐためのプロトコ�
   - 2.1.330: `deniedMcpServers` の name エントリは、指名した claude.ai コネクタだけを隠す（同じ URL の他は隠さない。すべて止めるなら正確な URL を deny）。
   - 2.1.329: `/mcp` のサーバーページに "Server message" 行（リモート HTTP MCP サーバーが接続を拒否したときの JSON-RPC エラーメッセージ）。
   - 2.1.336: managed MCP servers は、Enterprise Admin Console の組織が設定する `ANTHROPIC_BASE_URL` を受け取らない。HTTP MCP サーバーのツールが最大 25 秒遅れて出る問題（変更通知ストリームが確認応答されない場合）を修正。2.1.334 と 2.1.333 でも、HTTP MCP の hang、CPU、メモリの修正が複数ある。
+- Code Mode 下の MCP 呼び出し: sandbox の設定はコードが実行するシェルコマンドに適用され、JavaScript 自体と file／web／MCP の呼び出しは sandbox の外で動く（[[sources/docs/2026-12-04-code-mode]]）。→ [[concepts/code-mode]]、[[concepts/sandboxing]]
+- 管理設定の読まれ方（docs、2026-12-04 取得）: `disableDirectMcpSkills`（v2.1.331 以降）と `allowManagedMcpServersOnly` は、既定の `"first-wins"` でも全 admin source から読まれる。`deniedMcpServers`、`allowAllClaudeAiMcps`、`disableClaudeAiConnectors` も同様。`managed-mcp.json` は server-managed では配れず、`managedMcpServers`（v2.1.259 以降、`http`／`sse` のみ）などを使う（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-server-managed-settings]]）。→ [[concepts/managed-settings]]
 
 ## 変更履歴
 
+- 2026-12-04 — Lint 修正: as-of を更新し、Code Mode 下の MCP 呼び出しは sandbox の外、`disableDirectMcpSkills`／`allowManagedMcpServersOnly` は既定でも全 admin source から読まれる点を追記（[[sources/docs/2026-12-04-code-mode]]、[[sources/docs/2026-12-04-managed-settings]]）
 - 2026-12-04 — MCP サーバーのスキル（beta）、`claude mcp add --web`、`deniedMcpServers` の変更ほかを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.321〜2.1.328: OAuth 秘密のリダイレクト漏洩の修正、`add-json -`、`onFailure: block`、MCP SDK の v1 クライアント削除ほか（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-12-04 — Claude ブログのセキュリティガイド（2026-11-23）から、MCP を依存として審査する考え方と allowlist の baseline／locked の設定名を追記（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）

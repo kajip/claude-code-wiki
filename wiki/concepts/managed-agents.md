@@ -11,6 +11,7 @@ sources:
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03
+  - sources/pricing/2026-12-04-pricing
 ---
 
 # Claude Managed Agents
@@ -44,9 +45,12 @@ Anthropic の基盤で、サーバー側で動くエージェントを作る仕�
 - Dreams（研究プレビュー）が Fable 5.2 に対応（11-09）（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
 - Terraform provider（**ベータ**、12-03）で agents、environments、vaults、skills を管理できる。Bedrock 上では agents、memory stores、memories（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
 - Opus 4.8 で `speed: "fast"` を設定した agent は、11-30 の fast mode 削除後は `speed` を除いて更新する必要がある（新しい agent version ができる）（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- 料金（価格ページ、2026-12-04 取得。原文で確認）: トークンはモデル単価どおり。加えて Session runtime が $0.08 USD／session-hour。計測は `running` 状態の間だけ（ミリ秒単位）で、`idle`、`rescheduling`、`terminated` は数えない。code execution のコンテナ時間課金に代わり、二重には請求されない。Batch は適用外。`model.speed` が `"fast"` なら fast mode の割増単価、`inference_geo` を `"us"` に固定すると1.1倍（[[sources/pricing/2026-12-04-pricing]]）。
+- 請求経路（同）: Claude Platform on AWS では、セッションのトークンと runtime の料金が CCU（1 CCU = $0.01）に換算される。Claude Models on Google Cloud (Anthropic managed) も Managed Agents の使用量を CCU で請求する。パートナー運用のクラウドは Amazon Bedrock を除き対象外で、Bedrock では AWS が請求し、価格ページの Managed Agents の料金は適用されない（[[sources/pricing/2026-12-04-pricing]]）。
 
 ## 変更履歴
 
+- 2026-12-04 — 価格ページで Session runtime（$0.08／session-hour、`running` のみ）と、Google Cloud (Anthropic managed)・Claude Platform on AWS の CCU 請求を原文で確認して追記（[[sources/pricing/2026-12-04-pricing]]）
 - 2026-12-03 — Terraform provider（ベータ）。12-01 Bedrock でベータ。11-12 self-hosted を提供。11-09 Dreams が Fable 5.2 に対応（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）
 - 2026-10-23 — 2.1.309: `/claude-api` が Managed Agents の subagent チームを `coordinator` から `multiagent_20261001` に切り替え（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」5 件を直前の出典のリンクに展開。内容の変更なし

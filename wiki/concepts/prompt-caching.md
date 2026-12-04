@@ -19,6 +19,7 @@ sources:
   - sources/pricing/2026-12-04-pricing
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with
 ---
 
 # プロンプトキャッシュとセッションの費用
@@ -27,7 +28,7 @@ sources:
 
 Claude Code のセッションは長くなり、1回のリクエストのコンテキストも大きくなったため、費用の大部分をキャッシュ読み取りが占める（[[sources/claude-blog/2026-09-24-opus-5-5-built-for-longer-coding-sessions]]、[[sources/claude-dev/2026-09-25-what-a-task-costs-on-opus-5-5]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - **アイドル時のコンパクション（ターミナル、2.1.299）**: 200K トークン以上の会話を約54分放置すると、1時間のプロンプトキャッシュが切れる前に圧縮する。次のメッセージで全体を処理し直さずに済む。下限は `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` で変更、settings.json の `"idleCompaction": false` で無効。どちらも v2.1.290 以降が必要（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）。
 - OpenTelemetry の `api_request` イベントに `cache_creation_5m_tokens` と `cache_creation_1h_tokens` が加わり、キャッシュ書き込みを寿命別に見られる（2.1.300）（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）。
@@ -57,9 +58,11 @@ Claude Code のセッションは長くなり、1回のリクエストのコン�
   - 2.1.331: Code Mode のセッションを別の権限モードで `--resume`／`--continue` すると thinking と prompt cache を失う問題を修正。→ [[concepts/code-mode]]
   - 2.1.331: `claude_code.llm_request` のトレース span の `gen_ai.usage.input_tokens` は prompt cache のトークンを含む。
   - 2.1.333: mod の `$.session.usage()` と `session.measure` に `promptCache`（cache が温かいか、期限、最後にミスした理由）。ツール説明（auto mode の Bash の文言など）を、メインの会話の compaction と `/clear` で更新する。
+- which-model 記事（2026-11-09、記事の記述。docs 未確認）: プロンプトキャッシュは、それを書いたモデルのもの。モデルを切り替えると、切り替え後の最初のターンは会話全体にキャッシュ書き込み価格がかかる。Claude Code では先に `/compact` するか、短い計画で新規セッションにする。Opus 5.5 で150Kトークンのコンテキストの1ターンのキャッシュ読み取りは約 $0.03、20K なら約 $0.004。Haiku 5.5 の長いプロンプト帯の単価は短い帯の5倍（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）。→ [[concepts/model-selection]]
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。which-model 記事のモデル切り替えとキャッシュの関係を追記（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）
 - 2026-12-04 — Claude Code の CHANGELOG を反映: 2.1.328 の Code Mode の MCP 付き新規セッションの cache 改善、2.1.329〜2.1.336 の cache 関連の変更（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-12-04 — 価格ページ（12-04 取得）: Fable 5.2／Mythos 5.2 のキャッシュ単価（5分書き込み $10、1時間書き込み $16、ヒット $0.20 = 0.025倍）が加わった。ヒット単価の専用表と、「Batch とデータ所在地の倍率に重なる」旨も確認（[[sources/pricing/2026-12-04-pricing]]）
 - 2026-11-07 — Fable 5.1 の発表記事（2026-09-15）を取り込み、関連の記述を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）

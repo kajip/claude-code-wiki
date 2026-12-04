@@ -14,6 +14,7 @@ sources:
   - sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/pricing/2026-12-04-pricing
 ---
 
 # claude-api スキル
@@ -22,7 +23,7 @@ sources:
 
 Claude Code に同梱されるスキル。Claude API を使った開発を助けるサブコマンドを持つ（[[sources/claude-dev/2026-09-28-automating-eval-design-and-hillclimbing]]）。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 - `/claude-api build-eval`、`/claude-api hillclimb`: 評価を作り、過学習を避けながらスコアを上げる（[[sources/claude-dev/2026-09-28-automating-eval-design-and-hillclimbing]]）。
 - `/claude-api migrate this project to claude-sonnet-5-5`: モデルの差し替えとパラメータの変更を自動で行う（[[sources/claude-dev/2026-09-28-building-with-claude-sonnet-5-5]]）。
@@ -40,8 +41,11 @@ Claude Code に同梱されるスキル。Claude API を使った開発を助け
   - 2.1.335: `/claude-api harness-audit`（古いモデル向けに書かれたエージェント harness のコード（ループ上限、サブエージェント、context 管理、差し込みの reminder、セッション開始のコード）を探し、diff で修正案）。`/claude-api prompt-audit` の改善（広い「先に尋ねる」ルール、常に委任する指示、「前の回答は完了とみなす」行を指摘し、モデルに必要な早期終了の指針は残す）。`/claude-api managed-agents-onboard` の Bug hunter テンプレートは最大 20 agent を同時に（Claude Console と同じ）。SDK のエラーコードとストリームエラーを追加し、リトライの案内を簡素化、レート制限ヘッダー名と C# の例外クラスを修正。
   - 2.1.336: 履歴編集チェックに失敗するリクエストが 400 を返す／返さないことを、アカウント作成日と結びつけない記述に修正。`claude-api` skill をロードした後の forked サブエージェントが web ページを読めない問題を修正。
 
+- Managed Agents を既定の構築先とするため、構築前にコストを見積もる際の料金（価格ページ 2026-12-04 取得）: トークンはモデル単価、加えて Session runtime が $0.08／session-hour（`running` の間のみ）。`/claude-api migrate` の移行先 Sonnet 5.5 の単価は $2／$10 で変わらない（[[sources/pricing/2026-12-04-pricing]]）。→ [[concepts/managed-agents]]
+
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。新しい出典（価格ページ）から Managed Agents の料金と Sonnet 5.5 の単価を追記（[[sources/pricing/2026-12-04-pricing]]）
 - 2026-12-04 — `/claude-api harness-audit` の追加ほか、2.1.335〜2.1.336 の変更を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-17 — 2.1.326: `/claude-api` skill が Managed Agents 上での構築を既定に（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-02 — skills の標準（AAIF への寄贈）と [[concepts/skills]] へのリンクを追記（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）

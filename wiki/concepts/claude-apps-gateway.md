@@ -11,6 +11,7 @@ sources:
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
   - sources/docs/2026-12-04-server-managed-settings
+  - sources/docs/2026-12-04-auto-mode-classifier-billing
 ---
 
 # Claude apps gateway
@@ -19,7 +20,7 @@ sources:
 
 組織が Claude Code や Claude Desktop と、各モデル提供元（Anthropic API、Amazon Bedrock、Vertex、Foundry など）の間に置くゲートウェイ。サインイン、ポリシーの配布、上流へのフェイルオーバー、監査ログを担う。CHANGELOG の記述から読み取れる範囲の要約である（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - `code` ポリシーの `env` に `CLAUDE_CODE_ATTRIBUTION_HEADER=0` を置くと、Desktop の Code タブの attribution ブロックを無効にできる。gateway 経由の Claude Code セッションの attribution ブロックには1フィールドが加わり、同じ変数で消せる（2.1.299）（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）。
 - policy の `availableModelsMatch: exact` や `deniedModels` が拒否するモデルを、gateway が提供してしまう問題を修正。今は 400 を返し、モデル一覧にも出さない（2.1.299）（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）。
@@ -50,8 +51,17 @@ sources:
 - `forceLoginGatewayUrl`、`gatewayInternalNetworks`、`forceLoginMethod: "gateway"` は server-managed settings からは読まれず、MDM／ファイルから読む（[[sources/docs/2026-12-04-server-managed-settings]]）。
 - IdP グループ別に managed settings を配るという記述は、このページには無い。グループ別の設定（Enterprise のみ）は claude.ai の admin console の機能で、SCIM で同期したグループかカスタムグループを使う（[[sources/docs/2026-12-04-server-managed-settings]]）。
 
+## auto mode のサーバー審査を gateway で通す要件（docs、2026-12-04 取得）
+
+- サーバー側審査がオンの場所では、サーバーがセッション自身のモデルリクエストの一部として審査し、分類器の課金はされない。LLM gateway／proxy が間にあると、サーバー審査が届かず Claude Code が自前の分類器リクエストを送り、通知「this session isn't eligible」が出る。その分はアカウントのトークン使用量に数えられる。Pro、Max、Ultra、Team では通知は出ないとされ、主因は gateway／proxy（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- リクエスト側の要件: `anthropic-beta` ヘッダと body の `safeguards` フィールドを対で変更せず転送する。Amazon Bedrock InvokeModel 形式ではヘッダの代わりに body の `anthropic_beta`（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- レスポンス側の要件: フィールドを落とさず、tool-use ID を書き換えず、`safeguard_results` フィールドを保持する。切り詰めや読めない形への書き換えは、通知ではなく「verdict なしの拒否」になる（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- 回避: `CLAUDE_CODE_AUTO_MODE_SERVER=0`（シェルか settings の `env`、セッション開始前）で最初から自前分類器に固定できる。一時的な変数で将来削除されうる。確認は `/status` の **Auto mode server** 行（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- この docs のページは Claude apps gateway（自己ホストの製品）を名指しせず、LLM gateway／proxy 一般について書く。Claude apps gateway が上記ヘッダとフィールドを素通しするかは、取り込んだ出典に記述が無い（確認が必要。CHANGELOG 2.1.328 は gateway 上の Opus 4.6／Sonnet 4.6 で auto mode が使えると記す）（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]、[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。→ [[concepts/auto-mode]]
+
 ## 変更履歴
 
+- 2026-12-04 — Lint 修正: auto mode のサーバー審査を通すための gateway の要件（`anthropic-beta`／`safeguards` と `safeguard_results` の素通し）を追記し、as-of を更新（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）
 - 2026-12-04 — docs の server-managed settings から、gateway 経由の配信と起動時の失敗の扱いを追記（[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — 2.1.329〜2.1.336 のゲートウェイの変更（`oidc.groups_jsonpath`、`--check config`、`spend_limit_reached` ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.323〜2.1.328: `attributionProject`、ヒントヘッダー、`maxEffortLevel` 警告、`/v1/models` の `max_input_tokens`（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）

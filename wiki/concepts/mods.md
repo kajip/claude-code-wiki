@@ -13,6 +13,7 @@ sources:
   - sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-code-mode
 ---
 
 # mods（Claude Code mods）
@@ -21,7 +22,7 @@ sources:
 
 Claude Code の動きと見た目を変える、小さな TypeScript／JavaScript の関数。プラグインに入れて配る（[[sources/claude-blog/2026-10-01-customize-claude-code-with-mods]]）。docs の定義では、mod は Claude Code のプロセス内で動くイベントハンドラ（hook）を持つプラグインで、ミドルウェアのような鎖として動く。設定ファイルの hook（[[concepts/hooks]]）とは別物で、docs は後者を「settings hook」と呼ぶ（[[sources/docs/2026-10-10-mods]]）。詳しいフィールドや API は docs の要約ページにある。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 - **対応版**: ターミナルは 2.1.287 以降、Desktop アプリは 2.1.286 以降で既定有効。CLI と Desktop の Code タブで動く。ベータ等の表記は docs に無い（[[sources/docs/2026-10-10-mods]]）。API は版ごとに変わりうるので、`.claude-plugin/types/` に書き出される型定義を正とする（[[sources/docs/2026-10-10-mods]]）。
 - **構成**: `.claude-plugin/plugin.json`、`hooks/hooks.json`（`"modules": ["./register.js"]`）、hooks モジュール（`export function register(on, options)`）の3つ。mods が plugin.json に足す必須フィールドは無い。mod 用の任意キーは `types`（`$.state` などの型宣言）と `userConfig`。plugin.json の全フィールドは要約ページの一覧を参照（[[sources/docs/2026-10-10-mods]]）。
@@ -60,6 +61,7 @@ Claude Code の動きと見た目を変える、小さな TypeScript／JavaScrip
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。Code Mode の docs で、mod が hook する場合の Code Mode は v2.1.327 以降が必要と確認（本文の 2.1.326〜2.1.327 の記述と整合）（[[sources/docs/2026-12-04-code-mode]]）
 - 2026-12-04 — 2.1.333 の mods API の大幅拡張、built-in mod 化、`/compact` の door の非互換などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.321〜2.1.328: `engine.create` hook の観測専用化と validate、pane／Box／Text の API 追加、`$.model.*` のコスト計上、`allowManagedModsOnly` の埋め込み対応（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-02 — skills の標準の動向と [[concepts/skills]] へのリンクを追記（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）

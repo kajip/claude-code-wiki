@@ -9,6 +9,7 @@ sources:
   - sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop
   - sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification
   - sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code
+  - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
 ---
 
 # 長時間動くエージェントのハーネス
@@ -43,9 +44,11 @@ sources:
 - 2026-10-22 の記事（Claude Platform 向けの設計指針）: ターンと費用の予算、書き込みの gate は harness に置き、計画は main モデルが自分のコンテキストに書いて更新する単一ループを勧める。サブエージェントを残す条件は、コンテキスト肥大による性能低下が測定できる、破棄できる新しいコンテキストで並列に進めたい、ツール選択が不安定かシステムプロンプトの指示が衝突している、の3つ（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）。2026-03 の分離型との関係は「未解決・矛盾」を参照。
 - 2026-11-16 の記事（Claude Code チームの社内運用）: 検証ループがあれば多数の Claude を並列に動かせる、という立場。差し戻しの防止として、失敗が3ラウンド続けば人に引き継ぎ、検証を強制するゲート（off／observe／enforce、同一セッションで2回ブロックしたら通す）を置く。移行では旧システムを oracle にした differential テストを使う（2026-02 の GCC をオラクルにした手法と同じ発想）。詳細は [[concepts/agent-verification]]（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]、2026-02 の関連は [[sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes]]）。
 - 2026-11-24 の記事（PR を開いた後の見張り。Claude Code の手元のコマンド）: `/ship` と `/steward` は、自分のセッションで PR を最大7日間見張り、失敗したチェック、コンフリクト、コメントに対応して、PR のマージかクローズで終了する。無人運転の制限として、小さな変更のみ、同じ問題への push は最大3回、大きな判断は作者にエスカレーション、1セッションで watch は1つ、ノートPCを閉じると止まる。unattended のターンでは `gh` と `git` を制限し、watch のコミットはルール系のファイル（`.github/`、CODEOWNERS、CLAUDE.md、`.claude/` 等）を含まない。ただし自分の資格情報で動く点などの限界は記事が自ら挙げる。自作ハーネスではなく Claude Code の機能として説明される（docs 未確認）。詳細は [[concepts/pr-follow-up-and-approvals]]（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
+- 2026-02 のロックファイル実験の後続例（2026-11-09、claude.dev）: Fable 5.2 の早期版による1,000エージェント（lead 1、helper 999）が、共有 Postgres（SQL）と Git で協調して Lean 形式化を28.7時間で再現した。lead が自分で協調用テーブルを作り、軽量 VM の sandbox、実行前の分類器、オフライン監視を併用。早期版での toy experiment。詳細は [[concepts/multi-agent-teams]]（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 
 ## 変更履歴
 
+- 2026-12-04 — 2026-02 のロックファイル実験の後続例として、SQL で協調する1,000エージェントの実験を追記（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-11-24 — claude.dev が、PR の watch という長時間の無人運転の制限（7日、3回、エスカレーション）を公開。取り込みは 2026-12-04（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）
 - 2026-11-16 — 検証ループ、人への引き継ぎ、検証ゲートの運用が公開された（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）
 - 2026-10-22 — 単一エージェントループへ畳む設計指針が公開された（Claude Platform 向け）。モデルの進歩で harness の部品を外す、という 2026-03 の原則と同じ方向（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）

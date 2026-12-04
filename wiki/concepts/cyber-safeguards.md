@@ -23,6 +23,8 @@ sources:
   - sources/anthropic-news/2026-10-14-2026-us-midterms
   - sources/anthropic-news/2026-10-12-distillation-defenses
   - sources/research/2026-10-12-self-replicating-ai
+  - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
+  - sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03
   - sources/anthropic-news/2026-10-15-an-update-on-independent-evaluators
 ---
 
@@ -32,7 +34,7 @@ sources:
 
 Claude 5.5 ファミリーには、サイバーと bio の安全策がある。リスクのある依頼は拒否されるか、古いモデルに回される（fallback）。審査を通った組織には、Cyber Verification Program（CVP）で制限を緩めたアクセスが提供される（[[sources/anthropic-news/2026-10-06-expanding-the-cyber-verification-program]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - Opus 5.5: サイバーの作業の多くは Opus 4.8 に回される（[[sources/anthropic-news/2026-09-22-introducing-claude-opus-5-5]]）。
 - Sonnet 5.5: リスクの高いサイバー作業は Sonnet 5 に回される。普段のバグ修正には影響しない（[[sources/anthropic-news/2026-09-28-introducing-claude-sonnet-5-5]]）。
@@ -59,9 +61,12 @@ Claude 5.5 ファミリーには、サイバーと bio の安全策がある。�
 - 第三者評価の拡充（2026-10-15 の記事。モデルの安全性評価と説明責任に関する方針で、サイバー面への直接の言及は無い）: 非営利の評価機関 METR に社員に近いアクセスを与え、SecureBio、Accenture、Faculty も評価者として参加している（[[sources/anthropic-news/2026-10-15-an-update-on-independent-evaluators]]）。
 - フラグが付いた要求は、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`availableModels`、`deniedModels` が古い Opus しか（または何も）残さないとき、拒否で終わらず別モデルで再試行する（2.1.314）。フラグが付いたメッセージ後の自動モデル切り替えは、認識できないモデル名（カスタムデプロイ名、inference profile ARN）にも及ぶようになり、止めるには `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1`（2.1.312）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - Fable 5.2（2026-11-09）: 安全策の強さは 5.1 と同等で、不要なブロックは早期テスト（claude.ai、Claude Code、Cowork）で約55%減（サイバー約60%減、生物約40%減）。ブロック対象は penetration testing、exploit generation、binary-based vulnerability と研究生物学の大半。回し先はサイバーが Opus 4.8、生物が Opus 5（5.1 の記事は単に「Opus」）。Mythos 5.2 は CVP と LSVP の審査済み組織向けで、Claude Security（Enterprise）にも使われる。AI R&D の一部能力は訓練時に抑制し、少数の話題は Opus 5 へフォールバック（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。→ [[concepts/claude-fable-5-2]]
+- 実行前の分類器とオフライン監視の併用の例（2026-11-09、claude.dev）: Fable 5.2 の早期版による1,000エージェントのチームで、全ツール呼び出しを実行前に判定する LLM 分類器（ブロックでチーム全体が停止）と、オフライン監視を併用した。100万超の呼び出しでブロック基準に達したものは無し。早期版での toy experiment。詳細は [[concepts/multi-agent-teams]]（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
+- EFS は 2026-11-23 にベータ提供が始まった（Claude Platform、Claude Platform on AWS、Google Cloud（Anthropic managed））。詳細は [[concepts/enterprise-frontier-safeguards]]（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を 2026-12-04 に更新: 上の「企業向けには…秋に段階展開」の EFS は、11-23 にベータ提供開始（platform-docs）。1,000エージェントのチームでの分類器とオフライン監視の併用例を追記（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-12-04 — Fable 5.2／Mythos 5.2 の安全策（ブロック約55%減、回し先の明記）を追記（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — Fable 5.1 の発表記事（2026-09-15）を取り込み、関連の記述を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）
 - 2026-11-02 — 2.1.312〜2.1.314: フラグが付いた要求の別モデルでの再試行、`CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK` を追記（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）

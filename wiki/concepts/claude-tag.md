@@ -21,7 +21,7 @@ sources:
 
 Slack から Claude を動かす機能。Claude Code そのものではないが、Claude Code の CHANGELOG に `[Claude Tag]` の項目として更新が載る（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 - **Claude Tag API（ベータ、2026-10-23）**: Claude Enterprise 向け。ベータヘッダー `experimental-claude-tag-2026-10-21`、エンドポイント `/v1/organizations/claude_tag/`。Slack のチャンネルとワークスペースの Claude Tag 設定を読み書きし、チャンネルで有効な設定とその由来を確認し、Access bundles を付与できる。認証は、primary owner が claude.ai で作る Admin API キー（スコープ `read:claude_tag`／`write:claude_tag`）。Claude Platform（Console）の組織では使えない（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）。
 
@@ -52,6 +52,7 @@ Slack から Claude を動かす機能。Claude Code そのものではないが
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。12-04 取り込み分の CHANGELOG（2.1.334 まで）は反映済みで、ほかの新しい一次情報は無い。未解決の記述は変更なし
 - 2026-12-04 — 2.1.334 の Claude Tag 管理設定の追加・修正を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-13 — 2.1.323: Claude Tag セッションが Compliance API に加わる（beta）。管理画面の追加・修正（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-10-23 — Claude Tag API をベータで提供開始（Enterprise 向け）（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）

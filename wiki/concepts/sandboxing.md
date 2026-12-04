@@ -15,6 +15,9 @@ sources:
   - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-code-mode
+  - sources/docs/2026-12-04-managed-settings
+  - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
 ---
 
 # サンドボックスと隔離（封じ込め）
@@ -23,7 +26,7 @@ sources:
 
 エージェントが「何をするか」ではなく「何ができるか」を、環境側の境界で制限する考え方と実装（[[sources/engineering/2026-05-25-how-we-contain-claude]]）。承認ダイアログでの監督は疲れで形骸化するため、封じ込めを先に設計し、モデル側の防御は補助とする（[[sources/engineering/2026-05-25-how-we-contain-claude]]）。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 docs の Bash サンドボックスのページを仕様の正として更新した（[[sources/docs/2026-10-10-sandboxing]]）。Cowork の docs と、docs の比較ページ（sandbox-environments）は未取り込み。下の「公開時点」の行は2026-05-25の記事（[[sources/engineering/2026-05-25-how-we-contain-claude]]）の記述で、docs と矛盾する点は変更履歴と未解決に整理した。
 
@@ -91,8 +94,19 @@ docs の Bash サンドボックスのページを仕様の正として更新し
   - 2.1.333: `sandbox.failIfUnavailable` 設定時にサンドボックスが起動できない場合、fullscreen で何も出さず終了する問題を修正。macOS が `sandbox_apply: Operation not permitted` で起動を拒むとき、別のサンドボックスが原因の可能性を示すエラーに。mods の `$.process` に `sandbox` オプション。
   - 2.1.336: managed settings がサンドボックスにネットワークを与えない場合に、動かせない `npm install` などの承認を Claude が求める問題を修正。
 
+### Code Mode との関係（docs、2026-12-04 取得）
+- Code Mode（実験的、既定オフ）では、sandbox 設定はコードが実行するシェルコマンドにだけ適用される。JavaScript 自体と file／web／MCP の呼び出しは sandbox の外で動く（[[sources/docs/2026-12-04-code-mode]]）。→ [[concepts/code-mode]]、[[concepts/mcp]]
+
+### managed settings でのサンドボックスのロックの扱い（docs、2026-12-04 取得）
+- 既定の `"first-wins"` でも、サンドボックス関連の一部のキーは全 admin source から読まれる: `sandbox.network.allowManagedDomainsOnly`、`sandbox.filesystem.allowManagedReadPathsOnly`、`sandbox.network.strictAllowlist`、`sandbox.filesystem.disabled`、`sandbox.bwrapPath`、`sandbox.socatPath`、`sandbox.ripgrep`。`managedSourcesBehavior: "merge"` ではロックは最も厳しい値で結合される（[[sources/docs/2026-12-04-managed-settings]]）。→ [[concepts/managed-settings]]
+
+### マルチエージェントの大規模実行での封じ込め（記事、2026-11-09）
+- 1,000 エージェントのチームの実験の安全策は3層: sandbox（ネットワーク無し、権限最小、カーネル制限）、実行前に全ツール呼び出しを止められる LLM 分類器（ブロックでチーム全体が停止し、人の確認まで再開しない）、オフライン監視。100万超の呼び出しでブロック基準に達したものは無し（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
+- 実験は Claude Code ではなく記事の独自ハーネスで、Claude Code の agent teams との関係は記事に無い。公開時点の値で、早期版モデルによる toy experiment と位置づけられている（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。→ [[concepts/multi-agent-teams]]
+
 ## 変更履歴
 
+- 2026-12-04 — Lint 修正: as-of を更新。Code Mode ではシェルのみ sandbox 内、managed settings のサンドボックス関連キーの読まれ方、マルチエージェント記事の3層の安全策を追記（[[sources/docs/2026-12-04-code-mode]]、[[sources/docs/2026-12-04-managed-settings]]、[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-12-04 — docs の Permission modes を再取得し、サンドボックスとの関係（auto-allow、per-command allowed domains、unsandboxed retry、`blockWritesOutsideWorkingDirectories`）を追記。サンドボックスページ自体は再取得していない（[[sources/docs/2026-12-04-permission-modes]]）
 - 2026-12-04 — 2.1.330〜2.1.336 のサンドボックス関連（`rm` の承認範囲、macOS の git と CA、起動失敗時の挙動ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.325: sandbox 内 Bash が通常の権限フローに従う既定へ（`sandbox.autoAllowBashIfSandboxed`）。2.1.323〜2.1.328: sandbox の保護強化と書き込み範囲の縮小が続く（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）

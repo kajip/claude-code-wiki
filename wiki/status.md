@@ -19,3 +19,9 @@
 - GitHub Releases の最新は v2.1.336（https://github.com/anthropics/claude-code/releases 、取得日 2026-12-04。WebFetch で取得）。
 - docs の changelog（https://code.claude.com/docs/en/changelog.md）の最新は 2.1.336（2026-12-03）で、CHANGELOG.md と一致（取得日 2026-12-04）。
 - docs の What's New の最新は Week 37（2026-09-07〜11）のまま（取得日 2026-12-04）。
+
+## ドキュメントのページ数（llms.txt）
+
+- 取得日: 2026-12-04
+- docs（https://code.claude.com/docs/llms.txt）: 220 件。数え方は `](https://code.claude.com/docs/en/` を含む行の数。同じ数え方の 10-30 は 264 件。11-07 の記録の 275 件は数え方を確かめられない。What's New の節が一覧から外れた（ページ自体は残っている）ことが減少の主因と推測（2026-12-04 の Lint）。
+- platform-docs（https://platform.claude.com/llms.txt）: 996 件。数え方は先頭のヘッダーの「English (en) - N pages」。

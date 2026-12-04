@@ -33,7 +33,7 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
 - 有効化の手順（docs）: Owner が Admin settings > Claude Code の **Allow code review** をオンにし、GitHub 連携、Claude GitHub App の導入、リポジトリ選択、**Finish**、テスト PR での確認の順に進む。GitHub 組織の Owner と各リポジトリの write 権限も要る。新規リポジトリの初期値は **After every push**（[[sources/docs/2026-10-16-code-review]]）。
 - 実行タイミング（Review runs）: Once after PR creation / After every push / Manual (@claude review)。リポジトリごとに設定。GitHub 組織全体を一括でカバーする設定もあるが、github.com 上の組織で月次支出上限の設定が必須（[[sources/docs/2026-10-16-code-review]]）。
 - PR 上の動作: 指摘は 🔴 Important / 🟡 Nit / 🟣 Pre-existing。却下はスレッドの resolve のみ（返信だけでは却下にならない）。チェックランは neutral か skipped で失敗にならない。コマンドは `@claude review`（1回）、`@claude review always`（push 購読）、`@claude review once`。write 権限が必要。ドラフトとフォークは自動対象外（[[sources/docs/2026-10-16-code-review]]）。
-- `REVIEW.md` / `CLAUDE.md`: サービスは両方を読み、手元の `/code-review` は `CLAUDE.md` のみ。`REVIEW.md` は PR 自身ではなく base または既定ブランチから読む。保護された既定ブランチのルートファイルでは、重大度の引き下げ、除外、nit の上限が有効。サブディレクトリの `REVIEW.md` は保護条件を満たすときのみ。書式は自由な Markdown（Important の定義、nit の上限、対象外、必ず確認する項目の見出し例が docs にある）（[[sources/docs/2026-10-16-code-review]]）。
+- `REVIEW.md` / `CLAUDE.md`: サービスは両方を読む。手元の `/code-review` は、2.1.333 以降は既定ブランチの `REVIEW.md` にも従う（CHANGELOG、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。docs（10-16 取得）と 11-24 の記事は `CLAUDE.md` のみと記す（取得・公開時点の記述）。`REVIEW.md` は PR 自身ではなく base または既定ブランチから読む。保護された既定ブランチのルートファイルでは、重大度の引き下げ、除外、nit の上限が有効。サブディレクトリの `REVIEW.md` は保護条件を満たすときのみ。書式は自由な Markdown（Important の定義、nit の上限、対象外、必ず確認する項目の見出し例が docs にある）（[[sources/docs/2026-10-16-code-review]]）。
 - 費用: 定額の1レビュー価格は無く、トークン使用量に応じて usage credits から組織に課金される。docs に単価の数値は無い。月次の支出上限は claude.ai/admin-settings/usage で設定し、Code Review の上限、組織の上限、クレジット残高のいずれかが尽きるとスキップされ、PR に "⚠️ Code review skipped" で始まるコメントが付く。使用量は claude.ai/analytics/code-review（[[sources/docs/2026-10-16-code-review]]）。
 - トラブルシューティング: まず **Claude Code Review** チェックランのタイトルを見る（queued / in progress / found no issues / skipped — no new changes / failed / timed out / declined）。失敗は `@claude review` か Re-run で再実行（[[sources/docs/2026-10-16-code-review]]）。
 - GA 時点の改善（公開時点の値）: レビュー時間は約20分から6〜10分へ（約3倍速）（[[sources/claude-blog/2026-10-15-code-review-is-now-generally-available]]）。
@@ -60,11 +60,12 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
   - **REVIEW.md（ローカルレビュー）**: 2.1.333 でリポジトリの既定ブランチのルートの REVIEW.md に従う。2.1.334 でコミットされた変更より上位のフォルダの REVIEW.md にも従う。2.1.335 で、変更のないフォルダだけに REVIEW.md があるリポジトリで "REVIEW.md wasn't followed" と出る問題を修正。
   - 2.1.334: [Code Review] 設定の "Add a repository" ダイアログで、GitHub 名に大文字のある登録済みリポジトリを選べてしまう問題の修正と、Repositories 表に GitHub 組織経由のレビューレベルの表示（管理画面）。
 - 手元の `/code-review` の使い方（記事の値、公開 2026-11-24）: `/code-review high 1234`、`--fix`、`--comment 1234`、`ultra`（クラウド。claude.ai のログインが要り、プランと別課金の可能性）。effort は low から max で、low は確度の高い指摘のみ。最後に使ったレベルを覚える。`--fix` の編集は、バックグラウンドのレビュー中は `/rewind` で戻せないことがある。`/ship` は PR 作成時に `/code-review` を呼ぶ（Code Review で済みなら省略）。これらの引数と `ultra` は記事にしか無く、docs の要約には無い（`code-review-local` は未取得）（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
-- 記事の REVIEW.md の運用: Code Review は PR 自身の REVIEW.md を読まず、パスの除外や nit の上限は既定ブランチが保護されているときだけ有効（docs と一致）。記事は「ローカル `/code-review` は REVIEW.md を読まない」と書くが、2.1.333 以降は読む（下の未解決を参照）。ルール化の基準は「2 件以上の PR で繰り返したもの＋人の承認」（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
+- 記事の REVIEW.md の運用: Code Review は PR 自身の REVIEW.md を読まず、パスの除外や nit の上限は既定ブランチが保護されているときだけ有効（docs と一致）。記事は「ローカル `/code-review` は REVIEW.md を読まない」と書くが、2.1.333 以降は読む（時系列の違い。未解決・矛盾の「解決済み」を参照）。ルール化の基準は「2 件以上の PR で繰り返したもの＋人の承認」（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
 - 承認や PR のフォローアップ（PR Steward、Claude Approvals、`/ship`）は [[concepts/pr-follow-up-and-approvals]] に分けた（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
 
 ## 変更履歴
 
+- 2026-12-04 — Lint 対応: ローカル `/code-review` の REVIEW.md の記述の矛盾（現状の節）を直し、「食い違いは無し」を「解決済み（時系列の違い）」に書き換えた（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]、[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）
 - 2026-11-24 — claude.dev が `/code-review` の手元での使い方と REVIEW.md の運用を公開。取り込みは 2026-12-04（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）
 - 2026-12-04 — 2.1.329〜2.1.335 の `/code-review`（既定ブランチ比較、REVIEW.md 対応）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.328: `/code-review` が報告範囲をバグと CLAUDE.md 違反に絞り、重要度を付ける。2.1.323: 管理設定に Download CSV（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
@@ -78,10 +79,10 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
 
 ## 未解決・矛盾
 
-- ローカル `/code-review` と REVIEW.md: 記事（2026-11-24）は「読まない」、gh-changelog は 2.1.333（2026-12-01 JST）で既定ブランチのルートの REVIEW.md に従い、2.1.334 で上位フォルダにも従うと記す。時系列の違いと読めるため、現状は gh-changelog 側。記事が後に更新されたかは未確認（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
+- 解決済み（時系列の違い、2026-12-04）: ローカル `/code-review` と REVIEW.md。記事（2026-11-24）は「読まない」、gh-changelog は 2.1.333（2026-12-01 JST）で既定ブランチのルートの REVIEW.md に従い、2.1.334 で上位フォルダにも従うと記す。時系列の違いと読めるため、現状は gh-changelog 側（2.1.333 以降は REVIEW.md も読む）。docs（10-16 取得）と記事は古い時点の記述。記事が後に更新されたかは未確認（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 - 研究プレビュー期の仕様・提供範囲・料金は、wiki に一次資料が無く未確認（プレビュー時の対象プランなど）。
 - 解決済み: 費用の仕組み（docs の code-review-costs）は取得した（2026-10-16）。残り: Enterprise クレジットの詳細条件、および1レビューあたりの金額の数値は docs に無く未確認。
-- 食い違いは今のところ無し（docs 下位ページ取得後も、記事と docs の値の食い違いは見つからなかった。docs が記事より詳しい点は上記の現状に反映）。ブログは「Admins」、docs は「Owner」と表記（同じ役割を指すと推測）。
+- 解決済み（時系列の違い、2026-12-04）: 食い違いは、ローカル `/code-review` の REVIEW.md の扱いだけ。docs（10-16）と記事（11-24）は読まないと書き、2.1.333 の CHANGELOG（12-01 JST）以降は読む。それ以外は docs 下位ページ取得後も記事と docs の値の食い違いは見つからず、docs が記事より詳しい点は上記の現状に反映した。ブログは「Admins」、docs は「Owner」と表記（同じ役割を指すと推測）。
 - 解決済み: claude.dev「How the Claude Code team does code review」を追記した（2026-10-16、[[sources/claude-dev/2026-10-15-how-the-claude-code-team-does-code-review]]）。
 - 記事の社内値（revert 率40%超減、16%から54% など）は自己申告で、母数・測定方法が不明。製品の効果としては断定しない。
 - 記事は「Admins が Quick / Standard / Deep を設定」と書き、docs は Owner と表記。同じ役割と推測（上記と同様）。docs の setup は Owner ロール（Claude 組織）と明記しており、docs を現状とする。

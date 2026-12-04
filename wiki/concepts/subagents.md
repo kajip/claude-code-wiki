@@ -19,6 +19,9 @@ sources:
   - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-code-mode
+  - sources/docs/2026-12-04-permission-modes
+  - sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with
 ---
 
 # サブエージェント
@@ -27,7 +30,7 @@ sources:
 
 メインの会話から作業を切り出して動かすエージェント。モデル、effort、スキル、compaction の設定を個別に持てる（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - モデル: `CLAUDE_CODE_SUBAGENT_MODEL` で全サブエージェントのモデルを決める。定義の `model:` の方が優先される（[[sources/claude-dev/2026-09-25-what-a-task-costs-on-opus-5-5]]）。workflow エージェントだけは `CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL` で一括指定できる（2.1.296）（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）。
 - effort: Agent ツールの `effort` パラメータ（2.1.292）（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）。
@@ -42,6 +45,9 @@ sources:
 - 参考: 役割を分けた planner、generator、evaluator の3エージェントで、数時間のアプリ開発を自律的に行わせた事例がある（Claude Agent SDK で構築、2026-03-24 公開、Opus 4.5〜4.6 の時点）。Claude Code のサブエージェント機能そのものの説明ではない（[[sources/engineering/2026-03-24-harness-design-long-running-apps]]）。
 - 実践例: 長期の研究で、各セッションが計算をバックグラウンドのサブエージェントに任せ、途中結果を markdown に残した。分類器のブロックを1つのエージェントだけに閉じ込めることも、サブエージェントに分けた理由に挙がっている（一人称の実践談で、docs では未確認）（[[sources/research/2026-10-01-claude-shaped-science]]）。
 - 参考: 1,000エージェント（lead 1、helper 999）が各自の sandbox で動き、共有 Postgres と Git で自律的に協調して Fermat の最終定理の形式化を再現した実験（Fable 5.2 早期版、記事の独自ハーネスで Claude Code の subagent 機能ではない）。lead が自分でタスク表を作り、helper が自らタスクを分割した。ブロックが lead なら実行終了、helper なら当該 helper のみ除外。詳細は [[concepts/multi-agent-teams]]（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
+- Code Mode（experimental）を使うサブエージェントは、`tools` リストがある場合に `tools: Read, Bash, REPL` のように `REPL` を足す（[[sources/docs/2026-12-04-code-mode]]）。→ [[concepts/code-mode]]
+- 小さいモデルの割り当て（which-model 記事、記事の記述。docs 未確認）: 定義に `model: haiku` か `model: sonnet`。環境変数 `CLAUDE_CODE_SUBAGENT_MODEL` はモデル未指定のサブエージェントの既定を決める。ファイル検索・ログ読み・要約は Haiku 5.5 か Sonnet 5.5。現行の Claude Code の Explore subagent は Haiku でなくセッションのモデルで動くと記事は書き、安く保つなら `Explore` という名前の独自 subagent に `model: haiku` を指定する。`haiku` エイリアスは Anthropic API では Haiku 5.5（v2.1.293 以降）だが、Bedrock、Google Cloud、Foundry、Claude Platform on AWS では Haiku 4.5 のまま（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）。→ [[concepts/model-selection]]
+- auto mode の分類器はサブエージェントの作業を3か所で検査する（docs）: (1) 開始前に委任タスクの記述、(2) 実行中の各アクション（親と同じ評価順序とルール。frontmatter の `permissionMode` は無視）、(3) agent team の teammate 以外のサブエージェントが終わったときの作業と最終報告（親が読む前）。フラグが付く、または別の API 安全チェックが審査を拒否した場合、報告は警告付きで届く。分類器が使えないときは「行動の前に確認を」という注記付きで届く（[[sources/docs/2026-12-04-permission-modes]]）。→ [[concepts/auto-mode]]
 
 **2.1.302 の CHANGELOG（2026-10-17）**
 
@@ -79,6 +85,7 @@ sources:
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。Code Mode のサブエージェントに `REPL` を `tools` へ、モデル割り当て（which-model 記事）、分類器によるサブエージェントの3段検査を追記（[[sources/docs/2026-12-04-code-mode]]、[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]、[[sources/docs/2026-12-04-permission-modes]]）
 - 2026-12-04 — 2.1.330〜2.1.336 のサブエージェント関連（skill の `model`、fallback、進捗サマリ、待ちの修正）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.321〜2.1.328: サブエージェントのモデル・進捗サマリ・待ち・権限の変更、`subagentStatusLine` の削除（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-09 — 1,000エージェントのチームの実験記事が公開された。製品の仕様変更ではない（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）

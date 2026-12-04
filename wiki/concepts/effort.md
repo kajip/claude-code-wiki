@@ -16,6 +16,7 @@ sources:
   - sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296
   - sources/engineering/2026-04-23-an-update-on-recent-claude-code-quality-reports
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
+  - sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with
 ---
 
 # effort
@@ -24,7 +25,7 @@ sources:
 
 タスクにどれだけ計算を使わせるかの目安。上げると、判断と検証を自分で進める度合いが増える（[[sources/claude-dev/2026-09-25-spending-your-effort]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - 段階: `low`、`medium`、`high`、`xhigh`、`max`（[[sources/claude-dev/2026-09-28-building-with-claude-sonnet-5-5]]）。
 - Claude Code での既定: Opus 5.5 は medium（[[sources/claude-dev/2026-09-25-what-a-task-costs-on-opus-5-5]]）、Sonnet 5.5 も medium（[[sources/anthropic-news/2026-09-28-introducing-claude-sonnet-5-5]]）。Claude API での Sonnet 5.5 の既定は high（[[sources/claude-dev/2026-09-28-building-with-claude-sonnet-5-5]]）。
@@ -39,9 +40,12 @@ sources:
 - `ultrathink`: 対話ターミナルで、Anthropic の API 経由の Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.1 では、そのターンを xhigh effort で実行する。作業中に打つと残りのターンで上がる（2.1.311）。VS Code も同様（2.1.316）。`CLAUDE_CODE_DISABLE_ULTRATHINK` で無効化できる（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - 管理者が effort の上限を設けた場合、Claude Code は effort を下げて再試行し、使うレベルを表示する（2.1.314）。表示される effort（スピナー、OpenTelemetry の `effort`、transcript）は、モデルが適用した後の値になった（2.1.312）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - Fable 5.2 の既定は、Claude アプリと Claude Code で Medium（発表時点）。Medium で Fable 5.1 より少ないトークンで難題をこなす。FrontierCode 2.0 は High で Opus 5.5 の Max と同程度、コストは約半分（Anthropic の測定）（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。→ [[concepts/claude-fable-5-2]]
+- which-model 記事（2026-11-09、記事の記述。docs 未確認）: モデルを変える前に effort を調整する。effort を上げても知識や技能は増えない。性能が足りないときの順序は、(1) モデルが自分で検証できるようにする、(2) effort を1段上げる、(3) 一つ上のモデルを小さいモデルより低い effort で使う。high を超えるなら上のモデルを低い effort で試す。API の既定 effort は Haiku 5.5 と Opus 5.5 が `medium`、Sonnet 5.5 と Fable 5.2 が `high`（Claude Code では Sonnet 5.5 と Fable 5.2 は `medium`）（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）。
+- 同記事が引く SWE-bench Pro（Opus 5.5、Anthropic の測定）: medium は high より約2.5ポイント低くコストは約70%、low は約8ポイント低くコストは約3分の1、xhigh は約1.4ポイント高くコストは high の2.5倍。自動チェックがあるなら low で回し失敗分だけ high で再実行する方法が安い（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）。→ [[concepts/model-selection]]
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。which-model 記事の effort の順序と既定値を追記（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）
 - 2026-12-04 — Fable 5.2 の既定 effort（Medium）と effort 別の性能・コストの主張を追記（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — Fable 5.1 の既定 effort（発表記事）を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）
 - 2026-10-31 — 2.1.311〜2.1.316: `ultrathink` を xhigh effort のターンに変更、`CLAUDE_CODE_SUBAGENT_EFFORT` と `CLAUDE_CODE_DISABLE_ULTRATHINK` を追加、管理者の上限時の自動引き下げ（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）

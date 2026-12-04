@@ -7,6 +7,7 @@ sources:
   - sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-code-mode
 ---
 
 # 大規模マルチエージェントチームの協調と安全策
@@ -27,6 +28,7 @@ sources:
 - 限界の自己評価: 専用ハーネスが不要になる結果ではない。エージェントは難題を諦めやすく難易度を見誤るため、人の励ましが有効な場面がある。helper は60件中47件を「不可能」と判断したが、大半は証明された（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
 - 比較: 2026-02 の実験では16エージェントがロックファイルで分担した（Opus 4.6 の時点）。今回は SQL のトランザクションが同時書き込みを受ける設計（[[sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes]]、[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
 - Code Mode と agent teams の併用（2.1.326）: agent teams が有効なときも Code Mode をオンにできる。既にオンなら、teams オンのセッションは Code Mode で始まる（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
+- Code Mode との併用（docs、2026-12-04 取得）: agent teams との併用は v2.1.326 以降。teammate は既定の in-process 表示モードでは Code Mode で、split pane では Code Mode なしで始まる（[[sources/docs/2026-12-04-code-mode]]）。→ [[concepts/code-mode]]
 - split-pane の teammates は、要求が team lead からのものか確認する。lead より長生きした teammate の要求は拒否され、plan approval は `/clear` や `/resume` 後に再送が必要（2.1.323）。tmux と iTerm2 の teammates は、セッションのフォルダで始まる（2.1.325）。リードと別モデルの in-process teammates は自分のモデルと context 上限で compaction（2.1.327）（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
 - 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
   - 2.1.329: 一部のチームメイトの pane は `/bin/sh` 経由で起動し、shell の起動ファイルを読まないことがある。
@@ -35,6 +37,7 @@ sources:
 
 ## 変更履歴
 
+- 2026-12-04 — Code Mode との併用（v2.1.326 以降。in-process は Code Mode、split pane は無し）を docs で確認して追記（[[sources/docs/2026-12-04-code-mode]]）
 - 2026-12-04 — 2.1.329〜2.1.336 の agent teams 関連（`/bin/sh` での pane 起動、SendMessage、Remote Control からの権限応答）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.323〜2.1.327: Code Mode との併用、teammates の lead 検証ほか（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-12-04 — ページ作成。2026-11-09 の claude.dev の記事（1,000エージェントの実験と3層の安全策）を取り込み（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。

@@ -11,6 +11,8 @@ sources:
   - sources/anthropic-news/2026-10-07-introducing-claude-haiku-5-5
   - sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296
   - sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03
+  - sources/pricing/2026-12-04-pricing
+  - sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with
 ---
 
 # Claude Sonnet 5.5
@@ -31,8 +33,12 @@ Claude 5.5 ファミリーの2番目のモデル。2026-09-28 に発表された
 - Sonnet で初めてサイバーの安全策が入った。リスクの高いサイバー作業は Sonnet 5 に回される（[[sources/anthropic-news/2026-09-28-introducing-claude-sonnet-5-5]]）。→ [[concepts/cyber-safeguards]]
 - Sonnet 4.5（`claude-sonnet-4-5-20250929`、`claude-sonnet-4-5`）は 2026-11-30 に Claude API で退役し、全リクエストがエラーになる。移行先として Sonnet 5.5 が推奨されている（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
 
+- 価格ページ（2026-12-04 取得）でも Sonnet 5.5 は入力 $2、出力 $10、キャッシュヒット $0.10（0.05倍）、Batch $1／$5 で変わらない。Sonnet 5 の $2／$10 は、発表時に 2026-08-31 までの導入価格とされたが標準価格になり、9 月 1 日の $3／$15 への引き上げは行われない（原文の脚注。脚注は Sonnet 5 の行に付く）（[[sources/pricing/2026-12-04-pricing]]）。
+- which-model 記事（2026-11-09、記事の記述。docs 未確認）: Sonnet 5.5 は範囲の明確な日常作業、チャット、繰り返す agent 作業、文書・スライド・表計算の開始点。Claude API の既定 effort は `high`、Claude Code は `medium`。thinking は adaptive で既定で有効（`between_tools` で最初の thinking を省略）。fast mode は無い。Sonnet 5 より30%速い（照合していない）。ファイル検索・ログ読みの subagent は Haiku 5.5 か Sonnet 5.5（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）。→ [[concepts/model-selection]]
+
 ## 変更履歴
 
+- 2026-12-04 — 価格ページで単価の不変と Sonnet 5 の脚注（導入価格が標準価格に、値上げ中止）を確認。which-model 記事の要点を追記（[[sources/pricing/2026-12-04-pricing]]、[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）
 - 2026-11-30 — Sonnet 4.5 を Claude API で退役。移行先に Sonnet 5.5 を推奨（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）
 - 2026-10-10 — Claude Code 2.1.296 で、費用表示のキャッシュ読み取り単価を $0.10 に更新（[[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]]）
 - 2026-10-07 — キャッシュ読み取り単価を $0.20 から $0.10 に引き下げ（入力単価の0.1倍から0.05倍へ）（[[sources/anthropic-news/2026-10-07-introducing-claude-haiku-5-5]]、[[sources/platform-docs/2026-10-09-release-notes-2026-09-10-to-10-09]]）

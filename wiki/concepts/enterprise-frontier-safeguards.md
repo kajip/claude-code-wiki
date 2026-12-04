@@ -7,6 +7,7 @@ sources:
   - sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1
   - sources/anthropic-news/2026-09-01-enterprise-frontier-safeguards
   - sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03
+  - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
 ---
 
 # Enterprise Frontier Safeguards（EFS）
@@ -27,9 +28,11 @@ ZDR のプライバシーと、誤用検知の安全策を両立させる企業�
 - Fable 5.2 の発表（2026-11-09）時点で、EFS は private beta（Bridgewater、Salesforce、Stripe など）。企業顧客は担当チームかフォームで申し込む。対象の顧客は EFS の実装前でも Fable 5.2 と Mythos 5.2 を ZDR で使え、それ以外は安全監視のため30日保持（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。
 - **2026-11-23 にベータとして提供開始**（リリースノート）。対象は Claude Platform、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）。適格な組織が Claude の最も高性能なモデルを使う場合の ZDR で、Anthropic はプロンプトと応答を保持しない。暗号化コピー（Sealed Safety Data）は顧客自身のクラウドアカウントのバケットに送られる。Anthropic 管理のストレージを使う workspace は対象外。アクセスは Console の setup guide（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
 - 顧客所有ストレージの監視用に organization webhooks（ベータ）へ `external_storage.failed`（毎日のチェックに失敗）と `external_storage.recovered` を追加（11-23）。暗号化キーについては `external_key.failed`／`external_key.recovered`（11-16）（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- 提供段階の整理（2026-12-04）: 2026-09-01 に「この秋の後半」から段階展開と予告、11-09 に private beta、11-23 に beta、GA は未確認（上の各行の出典）。claude.com の enterprise guide（2026-11-23）は、EFS を関連ページとして挙げるが、要約には EFS の段階展開の記述が無い。同記事の「段階的な導入」は Claude Code の設定のパイロット（低リスクのリポジトリで2週間、設定を変えずに実行し、OpenTelemetry の tool content export（beta）で拒否や egress を見直す）で、EFS の段階とは別の話（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
 
 ## 変更履歴
 
+- 2026-12-04 — Lint: 提供段階（予告 → private beta → beta）を整理。enterprise guide（11-23）の段階的な導入は Claude Code 設定のパイロットで、EFS の段階とは別と確認（要約に EFS の段階の記述は無く、原文の再取得はしていない）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）
 - 2026-11-23 — EFS を Claude Platform、Claude Platform on AWS、Google Cloud（Anthropic managed）でベータ提供。webhook イベントを追加（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）
 - 2026-12-04 — Fable 5.2 の発表で EFS が private beta と判明（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — Fable 5.1 の発表記事（2026-09-15）を取り込み、関連の記述を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）

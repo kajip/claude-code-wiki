@@ -9,6 +9,8 @@ sources:
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
   - sources/docs/2026-12-04-server-managed-settings
+  - sources/docs/2026-12-04-code-mode
+  - sources/docs/2026-12-04-permission-modes
 ---
 
 # managed settings（管理者による設定の配布と固定）
@@ -24,11 +26,13 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 ### docs（Deploy managed settings）
 
 - 配布経路は4つ。server-managed（claude.ai の admin console か自前の Claude apps gateway）、MDM／OS ポリシー（macOS の plist `com.anthropic.claudecode`、Windows の `HKLM\SOFTWARE\Policies\ClaudeCode` の値 `Settings`）、ファイル（`managed-settings.json`、`managed-settings.d/`、`managed-mcp.json`）、HKCU レジストリ（Windows と WSL）。優先順は remote、MDM、ファイル、HKCU。HKCU は admin source ではない。ファイルの置き場所は macOS `/Library/Application Support/ClaudeCode/`、Linux と WSL `/etc/claude-code/`、Windows `C:\Program Files\ClaudeCode\`（[[sources/docs/2026-12-04-managed-settings]]）。
-- 既定（`"first-wins"`）は、policy key を持つ最上位の1経路だけを使い、他は警告なしで無視する。ただしサンドボックスのロック、`allowManagedMcpServersOnly`、`env`（変数ごと）など一部のキーは全 admin source から読む。`managedSourcesBehavior: "merge"`（v2.1.242 以降）は最上位の経路に置き、リストは和集合、ロックは最も厳しい値、制限系 allowlist は最上位のリスト全体、で結合する。HKCU は結合に加わらない。ログインキー（`forceLoginOrgUUID` ほか）は MDM／ファイルが remote に優先する（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）。
+- 既定（`"first-wins"`）は、policy key を持つ最上位の1経路だけを使い、他は警告なしで無視する。ただしサンドボックスのロック、`allowManagedMcpServersOnly`、`env`（変数ごと）など一部のキーは全 admin source から読む。`managedSourcesBehavior: "merge"`（v2.1.242 以降）は最上位の経路に置き、リストは和集合、ロックは最も厳しい値、制限系 allowlist は最上位のリスト全体、で結合する。HKCU は結合に加わらない。ログインキー（`forceLoginOrgUUID`、`forceLoginMethod`）は「remote を優先して読む」一般規則の例外で、`"merge"` の説明では常に MDM／ファイルが remote より優先される。server-managed 側の docs も、gateway 用のログインキーは remote から読まれない（MDM／ファイルから読む）と書く。`forceLoginOrgUUID` と `"claudeai"`／`"console"` は、全クライアントが v2.1.299 以降になるまで両方に置く（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-server-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）。
 - `/status` の `Setting sources` 行に `Enterprise managed settings (remote | plist | HKLM | file | drop-ins | HKCU | parent process | helper)` が出る。結合時は `(remote + file, merged)` の形。使われなかった経路は `Skipped sources` 行（v2.1.242 以降）。`claude doctor` は落とされた項目と server-managed の fetch 結果を示す（[[sources/docs/2026-12-04-managed-settings]]）。
 - docs の本ページには baseline／locked の語が無い。ロックは `allowManaged*Only` などの managed 専用キー、`"merge"` 下では「Locks」の種別として扱われる（[[sources/docs/2026-12-04-managed-settings]]）。
 - キー名の確認: `permissions.blockReadsOutsideWorkingDirectories`、`disableDesktopLocalSessions`、`sandbox.failIfUnavailable`、`sandbox.allowUnsandboxedCommands` は settings reference の索引に実在する（[[sources/docs/2026-12-04-settings-reference-admin-console]]）。`allowManagedDomainsOnly` は正式には `sandbox.network.allowManagedDomainsOnly`（[[sources/docs/2026-12-04-managed-settings]]）。
 - Anthropic-hosted の cloud sessions は MDM やファイルを読まないため server-managed が必要。Claude Tag は server-managed を受け取らない。Cowork は admin console から取得しない（[[sources/docs/2026-12-04-managed-settings]]）。
+- Code Mode（実験的、既定オフ）: managed settings の `env` に `"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "0"` を置くとオフにできるが、managed settings からオンにはできない。既に MDM／ファイルの方針があるなら、その `env` に足す（新しい上位の managed ソースに置くと既存方針の権限ルール等が既定で無視される）。クラウドプロバイダ経由のユーザーには MDM／ファイルで配る（シェルやユーザー設定の `CLAUDE_CODE_USE_BEDROCK` などで server-managed を受け取らずに起動できるため）（[[sources/docs/2026-12-04-code-mode]]）。詳細は [[concepts/code-mode]]。
+- HIPAA 構成の組織: v2.1.326 以降の terminal と VS Code は auto で開始する。組織で auto mode を外すには managed settings の `permissions.disableAutoMode: "disable"`、`bypassPermissions` を止めるには `permissions.disableBypassPermissionsMode: "disable"`（[[sources/docs/2026-12-04-permission-modes]]）。→ [[concepts/auto-mode]]
 
 ### docs（Configure server-managed settings）
 
@@ -48,7 +52,6 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 - locked の設定キー（ローカル）: `failIfUnavailable`、`allowUnsandboxedCommands: false`、`allowManagedDomainsOnly`、`permissions.blockReadsOutsideWorkingDirectories`、`sandbox.filesystem.denyRead`、`allowManagedMcpServersOnly`、`allowManagedPermissionRulesOnly`、`allowManagedHooksOnly`、`permissions.disableBypassPermissionsMode`。baseline: `sandbox.enabled`、`sandbox.network.allowedDomains`、`permissions.deny`、`allowedMcpServers`、`sandbox.credentials`。デスクトップのローカルセッションは `disableDesktopLocalSessions` で無効化でき、ターミナルでは無効化できない（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
 - managed settings の deny ルールと hooks は、ユーザー・プロジェクトの設定では上書き・削除できない（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
 - cloud sessions 側は claude.ai の管理設定で扱う。Owner が共有環境と既定環境を公開する。組織全体の allowlist は Anthropic-hosted 環境には無く、完全な固定には self-hosted environments（public beta）が要る（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
-- 関連: [[concepts/sandboxing]]、[[concepts/hooks]]、[[concepts/mcp]]、[[concepts/auto-mode]]、[[concepts/cloud-sessions]]。auto mode を無効化する `permissions.disableAutoMode` は docs の要約にある（[[concepts/auto-mode]]）。
 - 2.1.321〜2.1.328 の CHANGELOG（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）:
   - `sandbox.autoAllowBashIfSandboxed: true` を最上位の managed ソースに置くと、sandbox 内 Bash のプロンプト無し実行を維持できる（2.1.325）。
   - `prependPlugins`／`appendPlugins` に managed settings が宣言したリモートマーケットプレイスのプラグインは組織のものとして数え、`pluginDigests` は非推奨で無視される（2.1.325）。`policyHelper` はユーザー／`--settings` の環境変数を受け取らない（2.1.323）。
@@ -62,8 +65,13 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
   - Windows のレジストリの managed settings（2.1.331）: `HKLM` ポリシーは `managed-settings.json` より優先し、壊れた値で起動できなくなることがある。アップグレード前に確認。2.1.335: 組織がプラグインを有効にするだけなら managed settings の承認ダイアログを出さない。
   - 2.1.329: 信頼ダイアログに hooks の宣言場所の警告、managed hooks の読み込み失敗の警告。2.1.336: managed hooks、managed MCP servers、credential helpers は Enterprise Admin Console の組織が設定する `ANTHROPIC_BASE_URL` を受け取らない。
 
+### 関連ページ（概念）
+
+[[concepts/sandboxing]]、[[concepts/hooks]]、[[concepts/mcp]]、[[concepts/auto-mode]]、[[concepts/cloud-sessions]]、[[concepts/code-mode]]、[[concepts/enterprise-admin-console]]
+
 ## 変更履歴
 
+- 2026-12-04 — Lint 修正: ログインキーを「remote を読まない例外」と明記（server-managed docs と一致）、出典の無い「関連:」行を節の外へ移動、Code Mode のオフ化（`env` の `0`、オンにはできない）と HIPAA 構成の `permissions.disableAutoMode`／`disableBypassPermissionsMode` を追記（[[sources/docs/2026-12-04-code-mode]]、[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — docs の Configure server-managed settings を取り込み、対象プラン、ロール、グループ別設定（Enterprise のみ）、取得とキャッシュ、gateway 用ログインキーの扱いを追記。未解決だった対象プランの項目を解決（[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — docs の Deploy managed settings と settings reference の抜粋を取り込み、配布経路・結合・`/status`・キー名を docs で確認（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）
 - 2026-12-04 — `allowedAdminConsoleOrgUUIDs`、`disableWindowsBashCommandSplit`、managed マーケットプレイスの自動更新予告などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）

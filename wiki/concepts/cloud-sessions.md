@@ -15,6 +15,7 @@ sources:
   - sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
 ---
 
 # cloud sessions
@@ -23,7 +24,7 @@ sources:
 
 タスクごとに新しい VM で Claude Code を動かす仕組み。リポジトリを新しいブランチに clone して作業する（[[sources/claude-dev/2026-10-06-claude-code-in-the-cloud]]）。Anthropic の基盤で動かすか、self-hosted environment で組織のマシンで動かす（[[sources/claude-dev/2026-10-06-claude-code-in-the-cloud]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 - 提供: Pro、Max、Team、Enterprise に追加料金なしで含まれる。Console の API キーとサードパーティのプロバイダーでは使えない。ZDR の組織では無効（[[sources/claude-dev/2026-10-06-claude-code-in-the-cloud]]）。
 - 起動: `claude --cloud`。ローカルに持ってくるには `claude --teleport`（[[sources/claude-dev/2026-10-06-claude-code-in-the-cloud]]）。
@@ -41,6 +42,7 @@ sources:
 - routines は cloud session として動く。上限や課金は → [[concepts/routines]]（[[sources/docs/2026-10-16-routines-and-cloud-sessions]]）。
 - Projects のスレッドは cloud session として動く（[[sources/claude-blog/2026-09-17-projects-redesigned]]）。→ [[concepts/projects]]
 - 関連（隔離の考え方）: ローカルでは OS サンドボックス、Cowork ではローカル VM で封じ込める。cloud sessions に対する記事の記述は無い。→ [[concepts/sandboxing]]（[[sources/engineering/2026-05-25-how-we-contain-claude]]）
+- enterprise guide（2026-11-23、記事の記述）: cloud sessions はタスクごとに VM を使い、GitHub 認証情報は VM の外に置く。ZDR、HIPAA 構成、CMEK の組織は使えない（docs の記述と一致）。network secrets は VM の外に置かれ、指定したサイト宛のリクエストにだけ付く。Owner は共有環境とその既定を公開でき、個人環境は開発者が作れる。完全に固定したいなら self-hosted environments（public beta）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
 
 **2.1.302 の CHANGELOG（2026-10-17）**
 
@@ -66,6 +68,7 @@ sources:
 
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。enterprise guide の ZDR・HIPAA・CMEK の制限、network secrets、Owner による共有環境の公開を追記（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）
 - 2026-12-04 — 2.1.329〜2.1.336 のクラウドセッション関連（スケジュールタスク 30 日、リポジトリの plugins と mods のロード、夏時間の修正）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.323〜2.1.328: cloud sessions の sandbox、MCP 説明上限、flag 無視の拡大、self-hosted runner の追加ほか（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-06 — 2.1.317〜2.1.319: No repository、リンクカード、worker 移動時のルール扱いほか（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）

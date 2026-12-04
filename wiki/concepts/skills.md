@@ -11,6 +11,8 @@ sources:
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code
+  - sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification
 ---
 
 # Agent Skills（skills）
@@ -19,7 +21,7 @@ sources:
 
 skill は `SKILL.md` を含むフォルダで、特定のタスクや分野の手順をエージェントに教える。Claude Code の開発の中で生まれ、のちにオープン標準になった（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）。Claude Code では、CLAUDE.md を軽く保つために、ワークフロー固有の内容を skill に分ける使い方が勧められている（[[sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5]]）。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 - 標準は 2026-10-22 に Agentic AI Foundation（Linux Foundation 傘下）へ寄贈された。名称とロゴ、GitHub organization、`agentskills.io` が対象。標準の利用や貢献に AAIF への加入は不要（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）。
 - 採用は70超の基盤、公開された skills は100万件、インストールは約2.8億回（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）。
@@ -33,9 +35,11 @@ skill は `SKILL.md` を含むフォルダで、特定のタスクや分野の�
 - 2.1.332: `PreSkillShellCommand` hook イベントで、skill やコマンドのインライン shell コマンドをロード時に拒否できる。`computer-use` は computer use が有効な Mac で予約済みの skill 名になり、同名の自分の skill やコマンドはロードされない（起動時に改名を促す notice）（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 - 2.1.330: `model` を設定した skill（`context: fork` 以外）は、サブエージェント、fork、compaction、`/recap` をセッションのモデルに留める（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 - 2.1.334: 4,096 超の skill があるセッションが resume のたびに skill 一覧を再送して prompt cache を失う問題を修正。2.1.335: クラウドセッションがリポジトリの `.claude/skills` にあるプラグインと mods をロードする（plugin の外へ `../` で出る hook はそこでは失敗し、shell コマンドをブロックしうる）。2.1.336: `disable-model-invocation: true` の skill を、Claude の作業中に送ったメッセージで頼むとターミナルで拒否される問題を修正（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
+- リポジトリに置く skill の例（claude.dev の記事、公開時点。docs では未確認）: `steward` skill（`.claude/skills/steward/SKILL.md`）はフロントマターに `user-invocable: false` と `disable-model-invocation: true` を置き、`/` メニューと Claude 自身の選択から外す。ローカル watch は作業ディレクトリの SKILL.md を、PR Steward は既定ブランチのものを読む（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。`verify` skill（`.claude/skills/verify/SKILL.md`、`name: verify`）はスタック起動、`/healthz` が 200 になるまで待機、テストアカウントでサインイン、変更したフローの操作とスクリーンショット、実行した手順の報告を定型化する。対象コードにできるだけ近い `.claude/skills/` の下に置く（複数可）（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]、[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）。→ [[concepts/agent-verification]]、[[concepts/pr-follow-up-and-approvals]]
 
 ## 変更履歴
 
+- 2026-12-04 — Lint 対応: 現状の as of を更新。リポジトリに置く skill の例（`steward`、`verify`）を追記（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]、[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）
 - 2026-12-04 — MCP サーバーのスキル（beta、2.1.332）、`PreSkillShellCommand`、予約名 `computer-use` などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-02 — 2.1.311〜2.1.314 の skills 関連（`CLAUDE_CODE_SYNC_SKILLS`、`.trash` の上限）と、2026-10-22 の記事の `/skill-creator`・`/skill-doctor` を追記（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]、[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）
 - 2026-10-22 — skills の標準を AAIF に寄贈すると発表（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）

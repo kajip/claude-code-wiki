@@ -558,3 +558,31 @@
 - 出典の無い行: claude-fable-5-2、enterprise-admin-console、model-selection ほか。as-of の遅れ 20 ページ以上。12-04 の Ingest の提案のうち未反映は 17 件。新たに見つかった未取り込み: pricing の Sonnet 5 の脚注（$3／$15 への値上げは行わない）、managed-agents の Session runtime（$0.08／session-hour）と CCU の請求。
 - llms.txt の 275 → 220: 同じ数え方の比較は 10-30 の 264 → 220。What's New の節が一覧から外れたことが主因と推測（ページ自体は残っている）。wiki が参照する docs のページに削除・改名は見つからなかった。11-07 の 275 は数え方を確かめられない。
 - ファイルの修正はまだ行っていない。提案として人間に返した。
+
+## [2026-12-04] ingest | Lint の修正 A: platform-docs の fast mode（12-04 版）
+- platform-docs/2026-12-04-fast-mode を作成（review: pending、recheck: weekly）。更新: fast-mode。
+- 解決: 提供範囲を platform-docs 12-04 版で確定（Fable 5.2／Mythos 5.2 は Claude API、Google Cloud の Anthropic managed と Google managed、Foundry（Anthropic ホスト））。価格ページで閉じていた行を規則どおりに直した。12-03 リリースノートの「Claude API のみ」は発表時の記述として注記。
+- 未確認: Mythos 5.2 の「Verification Programs の組織のみ」（docs に記載なし）、Platform on AWS と Bedrock（表に無いが不可とは書かれていない）。
+
+## [2026-12-04] lint | Lint の修正 C1: auto-mode、code-review、hooks、skills
+- auto-mode: 未解決 2 件を docs を正として閉じた（サードパーティの対応モデルは docs の表、2.1.319 のフォールバックは docs の「can fall back」。CHANGELOG 側は不一致・docs の更新遅れの可能性として注記）。Code Mode の分類器の審査と、shipping guide の watch の条件を追記。
+- code-review: ローカル `/code-review` の REVIEW.md の扱いを 2.1.333 前後の時系列の違いとして解決。
+- hooks、skills: as-of を 2026-12-04 に更新。hook が審査後に入力を変えた場合の拒否、Code Mode 向けの `REPL` の hook、watch が始まらない条件、`steward`／`verify` skill の例を追記（skill の例は記事の記述で docs 未確認）。
+
+## [2026-12-04] lint | Lint の修正 C2: managed-settings、enterprise-admin-console、claude-apps-gateway、mcp、sandboxing
+- managed-settings: ログインキーを「remote を読まない例外」と明記。Code Mode のオフ化（managed の `env` で 0）と HIPAA 構成の `disableAutoMode`／`disableBypassPermissionsMode` を追記。出典の無い「関連:」行を節の外へ移した。
+- enterprise-admin-console: 各行に出典を付け、server-managed settings との違いを追記。
+- claude-apps-gateway: auto mode のサーバー審査を通す要件（`anthropic-beta`／`safeguards` の素通し、`safeguard_results` の保持）を追記。出典は LLM gateway／proxy 一般の docs で、Claude apps gateway が満たすかは未確認。
+- mcp、sandboxing: as-of を更新。Code Mode 下の呼び出しが sandbox の外で動く点、管理キーが既定でも全 admin source から読まれる点、safely-scaling の 3 層の安全策を追記。
+
+## [2026-12-04] lint | Lint の修正 B: claude-fable-5-2 と安全策のページ
+- claude-fable-5-2: ZDR は platform-docs を正として条件を整理（記事の「対象の顧客」は許可を受けた顧客と読む。推測）。出典の無い 4 行に出典を付け、1,000 エージェントの再現（28.7 時間、3 層の安全策）を追加。価格の未解決を pricing（12-04）で閉じた。変更履歴の連結した箇条書きを分けた（claude-fable-5-1 も）。
+- cyber-safeguards、long-running-agent-harness、agent-evals: safely-scaling と multi-agent-teams への相互リンクを追加（agent-evals の「checker が検証器の役」は推測）。
+- enterprise-frontier-safeguards: 提供段階を予告（09-01）、private beta（11-09）、beta（11-23）の順に整理。GA は未確認。enterprise guide の「段階的な導入」は Claude Code の設定のパイロットで、EFS とは別。
+- claude-fable-5-1、cyber-safeguards: as-of を 2026-12-04 に更新。
+
+## [2026-12-04] lint | Lint の修正 D: モデル・価格・エージェントのページ
+- pricing（12-04）の原文で Sonnet 5 の脚注3（導入価格の $2／$10 が標準価格になり、9 月 1 日の $3／$15 への値上げは行わない）と Managed Agents の Session runtime（$0.08／session-hour、running の間だけ）と CCU の請求を確かめ、pricing の要約、claude-sonnet-5-5、managed-agents に反映。
+- claude-opus-5-5、claude-sonnet-5-5、claude-haiku-5-5、effort、prompt-caching、model-selection に which-model 記事の要点と出典を追加（記事の記述で docs 未確認と明記）。subagents（Code Mode の `REPL`、分類器の 3 か所の検査）、multi-agent-teams（Code Mode との併用）、cloud-sessions（ZDR・HIPAA・CMEK の組織の制限ほか）に追記。
+- as-of を 2026-12-04 に更新: claude-on-google-cloud、cloud-sessions、prompt-caching、subagents、effort、mods、claude-api-skill、claude-tag、context-engineering、unintended-model-actions。
+- 推測を含む: Haiku の `model: haiku` が提供先で変わる点、Google managed の請求元。

@@ -14,6 +14,10 @@ sources:
   - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-permission-modes
+  - sources/docs/2026-10-10-permission-modes
+  - sources/docs/2026-12-04-code-mode
+  - sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code
 ---
 
 # hooks（設定のフック）
@@ -22,10 +26,13 @@ sources:
 
 イベントごとにシェルコマンドなどを動かす仕組み。JSON を stdin／stdout でやりとりする。mods と違い、イベントの書き換えや UI の描画はできない（[[sources/claude-dev/2026-10-01-getting-started-with-claude-code-mods]]）。→ [[concepts/mods]]
 
-## 現状（as of 2026-10-22）
+## 現状（as of 2026-12-04）
 
 - **Inference hooks は Claude Code の hooks とは別の仕組み**。Claude Enterprise 向けで、Owner が claude.ai で設定する。Anthropic のサーバーが governed なプロンプトを組織の AI セキュリティサーバーへ HTTPS で送り、allow／deny を受け取る。端末側の設定は不要で、Claude Code を含む全 Claude 製品が対象。Bedrock と Google Cloud では使えない。2026-10-20 にベータを終了（[[sources/platform-docs/2026-10-22-inference-hooks]]、[[sources/platform-docs/2026-10-20-release-notes-2026-10-14-to-10-20]]）。
 - セキュリティ用途（Claude ブログ 2026-11-23、公開時点の記述）: hook は script、HTTP endpoint、MCP tool のいずれかで、固定の時点に自動実行される。重要なのは `PreToolUse`（呼び出しの block／approve／ask、headless では後で承認する defer）と `ConfigChange`（セッション中の設定変更の拒否。リポジトリや開発者が統制を緩めようとする兆候の検出に使う）。hook の "allow" は deny ルール、ask ルール、critical-path の削除を越えて承認できない。既定では hook の失敗・タイムアウトは通過扱いなので `onFailure` は `"block"` にする（2.1.295 の追加と整合）。managed settings の hooks は全マシンで動き開発者は消せず、`allowManagedHooksOnly` でユーザー・プロジェクト・plugin の hooks を止められる。例は「キーに見える文字列を含むコミットを止める」（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。→ [[concepts/managed-settings]]
+- auto mode との関係（docs 2026-12-04）: hook や mod が分類器の審査後に入力を変えると、Anthropic API 直結の terminal／VS Code では `a hook changed this call's input after auto mode reviewed it` を含む拒否になりうる。PostToolUse hook の `classifierContext`（v2.1.236 以降）で、分類器の見る結果に注釈を付けられる（[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-10-10-permission-modes]]）。→ [[concepts/auto-mode]]
+- Code Mode 向け（docs 2026-12-04、実験的・既定オフ）: コードは `REPL` ツール（`tool_input.code`）で、`PreToolUse` hook の matcher や `"ask": ["REPL"]` で審査・承認できる。出力の確認・伏せ字は `REPL` に合わせた `PostToolUse` hook の `updatedToolOutput`。個別の呼び出しの制御には各ツールの通常名（`Bash` など）の `PreToolUse` hook を使う。`onFailure`（v2.1.329 以降、`command`／`http` hook）は、未設定ならタイムアウトで拒否、他の失敗は権限チェックへ。`"block"` は両方拒否、`"continue"` は両方権限チェックへ（[[sources/docs/2026-12-04-code-mode]]）。→ [[concepts/code-mode]]
+- `/ship`／`/steward` の watch との関係（claude.dev 2026-11-24、公開時点）: リポジトリの `.claude/settings.json` に Bash 向けの `PreToolUse` か `PermissionRequest` hook があると watch は始まらない（レビューは行う）。watch のコミットと push はリポジトリの git hooks の対象外（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。→ [[concepts/pr-follow-up-and-approvals]]
 - skill hooks の上限（2.1.304）: 1つのソース（リポジトリ、自分のフォルダ、プラグイン）の skill が1セッションで登録できるのは最大 1,024 件のフックと 16,384 字のマッチャー（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - プラグインのフックだけを許すポリシーのとき、メイン会話で使った skill のフックが除外されると、その skill は `allowed-tools` を得ない（2.1.304）（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - [VSCode] "Subprocess initialization did not complete within 60000ms" の一因を修正: SessionStart のコマンドフックが実行に使う時間は、この初期化の制限に数えない（合計 10 分まで）（2.1.304）（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
@@ -57,6 +64,7 @@ sources:
 
 ## 変更履歴
 
+- 2026-12-04 — Lint 対応: 現状の as of を 2026-12-04 に更新。auto mode の審査後の入力変更の拒否と `classifierContext`、Code Mode の `REPL` 向け hook と `onFailure`、watch が始まらない条件を追記。既存の記述に変更なし（[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-code-mode]]、[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）
 - 2026-12-04 — `PreSkillShellCommand`、`Interrupt` の追加ほか、2.1.329〜2.1.336 の hooks の変更を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.321〜2.1.328: `decision: block` の適用拡大、`mcp_tool` の `onFailure: block`、managed PostToolUse が拒否呼び出しで発火しなくなる変更ほか（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-12-04 — Claude ブログのセキュリティガイド（2026-11-23）から、`PreToolUse`／`ConfigChange`、`allowManagedHooksOnly`、`onFailure` の位置づけを追記（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）

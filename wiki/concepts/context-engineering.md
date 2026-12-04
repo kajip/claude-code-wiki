@@ -13,6 +13,7 @@ sources:
   - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
   - sources/platform-docs/2026-11-05-release-notes-2026-11-02-to-11-05
   - sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code
+  - sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with
 ---
 
 # コンテキストエンジニアリング（Claude 5 世代）
@@ -21,7 +22,7 @@ sources:
 
 プロンプト以外に Claude が受け取るコンテキスト（システムプロンプト、skills、CLAUDE.md、記憶など）を設計すること。Anthropic は Claude 5 世代で、制約を減らして判断に任せる方針に転換した（[[sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5]]）。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 - Claude Code のシステムプロンプトの 80% 超を Opus 5 / Fable 5 向けに削除し、コーディング評価に測定可能な低下は無かった（[[sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5]]）。
 - 指針: 厳格なルールより判断に任せる。例よりツールのインターフェース設計。全部を先頭に置かず段階的開示（skills、deferred loading のツール）。ツール説明は簡潔にし、システムプロンプトで繰り返さない（[[sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5]]）。
@@ -40,8 +41,11 @@ sources:
 - 上の知見の Claude Code への当てはめ（推測）: 記事は Claude Code に触れていない。長いセッションでは、compaction の要約が最初の方針や許可の範囲をそのまま持ち越すとは限らないため、止まる条件や範囲は CLAUDE.md や deny ルールなど、要約に依存しない場所にも置く方がよいと考えられる（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）。
 - チームのルールを置く場所の使い分け（2026-11-24 の記事、Claude Code の PR 運用の文脈）: コードが従う規約は CLAUDE.md、PR のレビュー規則は REVIEW.md、アプリの起動と確認は `verify` skill、PR の面倒の見方は `steward` skill。繰り返しが2 PR 以上で現れたものだけをルール化し、人が承認し、要らなくなったルールは削除する。`steward` skill は `user-invocable: false` と `disable-model-invocation: true` で `/` メニューと自動選択から外す例。ルール系のファイルはマージできる人なら誰でも編集できるので、CI 同様に慎重にレビューする（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。詳細は [[concepts/pr-follow-up-and-approvals]]。
 
+- モデルを切り替えるときのコンテキスト（which-model 記事、記事の記述）: キャッシュはモデルごとなので、切り替え後の最初のターンは会話全体にキャッシュ書き込み価格がかかる。Claude Code では先に `/compact` するか、短い計画で新規セッションにする（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）。→ [[concepts/prompt-caching]]
+
 ## 変更履歴
 
+- 2026-12-04 — 現状を見直し as-of を更新。モデル切り替え時の `/compact` の助言を追記（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）
 - 2026-11-24 — claude.dev が、繰り返す指摘や手順を CLAUDE.md、REVIEW.md、skills に振り分ける運用を公開。取り込みは 2026-12-04（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）
 - 2026-11-09 — 多数のエージェントが状態を共有 DB と Git に外出しした実験記事を追記（取り込み 2026-12-04）（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-11-02 — message threads（ベータ、message-threads-2026-08-12）。会話をサーバーに保持し、以降は新規メッセージだけを送る（[[sources/platform-docs/2026-11-05-release-notes-2026-11-02-to-11-05]]）
