@@ -1,7 +1,7 @@
 ---
 type: concept
 title: プロンプトキャッシュとセッションの費用
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
   - sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1
   - sources/claude-blog/2026-08-14-maximizing-the-value-of-your-claude-code-sessions
@@ -16,6 +16,9 @@ sources:
   - sources/anthropic-news/2026-10-07-introducing-claude-haiku-5-5
   - sources/engineering/2026-04-23-an-update-on-recent-claude-code-quality-reports
   - sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301
+  - sources/pricing/2026-12-04-pricing
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # プロンプトキャッシュとセッションの費用
@@ -33,6 +36,7 @@ Claude Code のセッションは長くなり、1回のリクエストのコン�
 
 - キャッシュヒットの単価（100万トークンあたり）: Opus 5.5 は $0.20、Sonnet 5.5 は $0.10、Haiku 5.5 は $0.01（100K 以下）、Fable 5.1 は $0.25（[[sources/pricing/2026-10-10-pricing]]）。
 - Fable 5.1 のキャッシュ読み取りは Fable 5 から75%値下げされ $0.25。発表は、これで一般的な作業が約25%、エージェント的な作業が最大約45%安くなると推計（2026年8月の実利用）。価格ページの値と一致（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）。→ [[concepts/claude-fable-5-1]]
+- **価格ページ（2026-12-04 取得）**: Fable 5.2 と Mythos 5.2 のキャッシュ書き込みは 5分 $10／1時間 $16、キャッシュヒットは $0.20（入力 $8 の0.025倍）。Fable 5.1／Mythos 5.1 は $0.25、Opus 5.5 は $0.20（0.05倍）、Sonnet 5.5 は $0.10（0.05倍）。5分書き込みは読み取り1回、1時間書き込みは2回で元が取れる（[[sources/pricing/2026-12-04-pricing]]）。→ [[concepts/claude-fable-5-2]]
 - キャッシュヒットの倍率は入力単価の0.1倍が標準。Opus 5.5 と Sonnet 5.5 は0.05倍、Fable 5.1 と Mythos 5.1 は0.025倍（[[sources/pricing/2026-10-10-pricing]]）。
 - キャッシュ書き込みは、5分キャッシュで入力の1.25倍、1時間キャッシュで2倍（[[sources/pricing/2026-10-10-pricing]]、[[sources/claude-dev/2026-09-25-what-a-task-costs-on-opus-5-5]]）。
 - effort の変更（**Claude Code の場合**）: 多くのモデルでは、effort の段階ごとに別のキャッシュを持つ。Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.1 を API キーかサブスクリプションで使う場合は、effort を変えてもキャッシュが残る。Bedrock、Google Cloud's Agent Platform、Claude apps gateway、`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` を設定した場合、HIPAA の構成では残らない（[[sources/docs/2026-10-10-prompt-caching]]）。
@@ -46,8 +50,18 @@ Claude Code のセッションは長くなり、1回のリクエストのコン�
 - （同記事）キャッシュ寿命はサブスクリプション1時間、API キー5分で、`ENABLE_PROMPT_CACHING_1H=1` で1時間にできる。`/compact` は古い会話がキャッシュにあるうち（休憩の前）が安い。直近の数ターンを捨てるなら `/rewind` が、`/compact` と違い前方のキャッシュを保つ。`/loop` はそのセッションの全会話を運ぶので、別セッションで動かす（[[sources/claude-blog/2026-08-14-maximizing-the-value-of-your-claude-code-sessions]]）。
 - API の cache diagnostics は 2026-09-23 に GA になり、beta ヘッダーが不要になった（[[sources/platform-docs/2026-10-09-release-notes-2026-09-10-to-10-09]]）。
 
+- **Code Mode（2.1.328）**: MCP サーバーを持つ新規セッションの prompt caching を改善（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。→ [[concepts/code-mode]]
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - 2.1.334: `--system-prompt` に `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__` の行があり、Bedrock、Agent Platform、Foundry、ゲートウェイ、または experimental betas オフのとき、その上のテキストが専用の cache breakpoint を持つ。`modelPricing` に `cacheWrite5m`、`cacheWrite1h`、Haiku 5.5 向けの `longPrompt`、gateway の `pricing.overrides` に `cache_write_5m`、`cache_write_1h`、`long_prompt`（旧キーも有効）。4,096 超の skill があるセッションが resume のたびに skill 一覧を再送して cache を失う問題を修正。
+  - 2.1.330: self-hosted セッションが、再起動で準備できなかったリポジトリの一覧が変わると prompt cache と過去の thinking を失う問題を修正。
+  - 2.1.331: Code Mode のセッションを別の権限モードで `--resume`／`--continue` すると thinking と prompt cache を失う問題を修正。→ [[concepts/code-mode]]
+  - 2.1.331: `claude_code.llm_request` のトレース span の `gen_ai.usage.input_tokens` は prompt cache のトークンを含む。
+  - 2.1.333: mod の `$.session.usage()` と `session.measure` に `promptCache`（cache が温かいか、期限、最後にミスした理由）。ツール説明（auto mode の Bash の文言など）を、メインの会話の compaction と `/clear` で更新する。
+
 ## 変更履歴
 
+- 2026-12-04 — Claude Code の CHANGELOG を反映: 2.1.328 の Code Mode の MCP 付き新規セッションの cache 改善、2.1.329〜2.1.336 の cache 関連の変更（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-12-04 — 価格ページ（12-04 取得）: Fable 5.2／Mythos 5.2 のキャッシュ単価（5分書き込み $10、1時間書き込み $16、ヒット $0.20 = 0.025倍）が加わった。ヒット単価の専用表と、「Batch とデータ所在地の倍率に重なる」旨も確認（[[sources/pricing/2026-12-04-pricing]]）
 - 2026-11-07 — Fable 5.1 の発表記事（2026-09-15）を取り込み、関連の記述を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」2 件を直前の出典のリンクに展開。内容の変更なし
 - 2026-10-14〜10-15 — 2.1.299 でアイドル時のコンパクション、2.1.300 で `api_request` の寿命別キャッシュ書き込み、2.1.301 でモデル切り替え時の要約の仕様変更（[[sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301]]）

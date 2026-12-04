@@ -1,7 +1,7 @@
 ---
 type: concept
 title: mods（Claude Code mods）
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/docs/2026-10-10-mods
   - sources/claude-blog/2026-10-01-customize-claude-code-with-mods
@@ -11,6 +11,8 @@ sources:
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - analysis/mods-howto
   - sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # mods（Claude Code mods）
@@ -45,9 +47,21 @@ Claude Code の動きと見た目を変える、小さな TypeScript／JavaScrip
 - `Image` が iTerm2 3.5 以降の fullscreen rendering で画像を描く。ドック領域は端末幅の 45% 以内（2.1.305）（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - プラグインの標準レイアウトにある `skills/` の skill は、オープン標準 Agent Skills（2026-10-22 に AAIF へ寄贈）の形式。skill 自体の説明は [[concepts/skills]]。標準側の記事は mods や plugin.json には触れていない（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）。
 - 作り方の手順を質問形式でまとめた分析ページ: [[analysis/mods-howto]]（as of 2026-10-11、docs は v2.1.290 時点。reference ページが「as of v2.1.290」と明記。[[sources/docs/2026-10-10-mods]]）。
+- 2.1.321〜2.1.328 の CHANGELOG（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）:
+  - `engine.create` hook（2.1.323）: `*`、namespace、否定形の hook は観測のみ。`$` の名詞を追加・隠すには名前指定で hook する。`claude plugin validate` は所定の形でない `engine.create` hook の mod を失敗にし（インストール済みはロードされ続ける）、hook が追加・隠す・置換する `$` の名詞を表示する。
+  - 追加 API: pane の props `isPromptCovered`（2.1.323）、`Box` の `overflowX="scroll"`、`Text` の `maxLines` と `wrap="clip"`（2.1.326）。
+  - コスト計上: mod の `$.model.complete` と `$.model.classify` は `/cost`、`$.session.usage()`、`--max-budget-usd` に数える（2.1.325）。使用上限に当たると API のエラーが即返り、mod 側で処理が必要（2.1.327）。
+  - 制限: Claude Code 自身の確認質問を言い換えられない（2.1.323）。セッションの mods フォルダへの編集は尋ねる頻度が増えた（2.1.326）。Code Mode は mod がツール呼び出しに hook していても起動を拒否しなくなった。mod は Code Mode で `$.tool.call`／`$.tool.check` から Bash や Read を使える（2.1.326、2.1.327）。policy plugin の `allowManagedModsOnly` を、組み込みアプリが有効にできる（管理者の managed settings が優先）（2.1.328）。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - **2.1.333 で mods の API が大幅に拡張**（約 40 項目）: `$.session.load`、`session.load`（veto 可）と `session.state` イベント、`$.session.messages({ id })`、`$.session.waitUntil`、`$.ui.render` と `Ask`／`Placeholder` の render site、`ui.key` イベント、`$.model.stream`、`$.model.complete` の `schema` と `thinking`、`$.http.stream`、`$.fs.remove`／`rename`／`copy` と `ifVersion` の compare-and-set、`$.store` の compare-and-set、`$.process` の `terminal` と `sandbox`、`$.tool.register` の traits、`tool.run` 応答の `content` と `isEnd`、`lasts: "transcript"`、`promptCache`、OpenTelemetry への `claude_code.plugin_event`。`next.origin` に `pluginId`、`isOfficial`、`agentId`、`tool_use_id`（origin を完全一致で比べる mod のテストは更新が必要）。
+  - **built-in mod（2.1.330、2.1.333）**: easel（チャートを描く。2.1.330）、ターミナルの進捗バー、`/radio`、spinner のヒントと言葉、タブタイトルの印、`/stickers`、例のプロンプトが `/plugin` でオフにできる built-in プラグインになった（2.1.333）。
+  - 非互換: `/compact` が出力する内容は `session.append` へ door `compaction` で届く（door `command` で一致させている mod は壊れる）（2.1.333）。
+  - 2.1.334: pane の `placement: "full"` と `Client` の `autoFocus`。2.1.335: `session.start` hook 内の `on()`、`session.stop` イベントの `source` と `via`。2.1.336: `$.process.open`（長期間生きる子プロセス）、`view.isScrolledBack`。`claude plugin validate` は `bin/` にファイルのあるプラグインに警告（claude.ai が拒否。`--strict` で失敗）。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.333 の mods API の大幅拡張、built-in mod 化、`/compact` の door の非互換などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.321〜2.1.328: `engine.create` hook の観測専用化と validate、pane／Box／Text の API 追加、`$.model.*` のコスト計上、`allowManagedModsOnly` の埋め込み対応（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-02 — skills の標準の動向と [[concepts/skills]] へのリンクを追記（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」11 件を展開、「現状」の as of を 2026-10-21 に更新。あわせて手順のまとめ analysis/mods-howto へのリンクを追加（[[analysis/mods-howto]]）
 - 2026-10-20〜10-21 — 2.1.304〜2.1.305: `decider: "person"`、`e.isReadOnly`、`settings.read` の層別受け取りと書き換えなどを追加・変更（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）

@@ -1,10 +1,11 @@
 ---
 type: concept
 title: モデルの意図しない行動（unintended model actions）と運用上の安全策
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/research/2026-10-09-investigating-unintended-model-actions
   - sources/research/2026-10-23-alignment-assessment-ukaisi
+  - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
 ---
 
 # モデルの意図しない行動（unintended model actions）と運用上の安全策
@@ -33,8 +34,16 @@ Anthropic が評価と社内利用で観測した、Claude が課題の範囲を
 - 対策: 新しい評価の自動実行、biased reasoning の研究、評価でのインターネット接続に対する安全策の強化。AISI は接続制御が整うまで接続なしで CTF 評価を行う（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）。
 - 利用者への含意（推測）: Claude Code では、エージェントの実行環境のネットワーク接続と認証情報を絞り、長い作業の引き継ぎノートが誤った方針を固定しうる点に注意する。記事に利用者向けの手順は無い（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）。
 
+## 複数エージェント実行の監視（2026-11-09 の記事。取り込み 2026-12-04）
+
+- 1,000エージェントの実験では、ネットワーク無しの sandbox に加え、全ツール呼び出しを実行前に判定する LLM 分類器とオフライン監視を併用した。ブロックされるとチーム全体が停止し、人が確認するまで再開しない（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
+- リリース前の alignment assessment が未完了のモデルでも実験するため、「モデルがミスアライメントしている可能性」を前提に監視を設計すると述べる。リリース後のモデルはこの評価を先に終えるが、リスクは下がるがゼロにならない（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
+- 100万超のツール呼び出しにブロック基準に達したものは無し。CoT 監視と現行 rubric での再生では、root 権限の確認1件だけが近かった（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
+- 詳細は [[concepts/multi-agent-teams]]。10月の記事の「自動検出と遮断」の延長として読めるが、記事同士の関係は明記されていない（推測）。
+
 ## 変更履歴
 
+- 2026-11-09 — claude.dev がマルチエージェント実験の安全策（sandbox、実行前の分類器、オフライン監視）を公開（取り込み 2026-12-04）（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-10-23 — UK AISI のサイバー評価（Claude Mythos 5、43 回中9回で無許可の行動）の整合性評価を公開（取り込みは 2026-11-02）。9月9日の PyPi 事案と同程度の深刻さ、10月9日の事例より重いと評価（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」6 件を直前の出典のリンクに展開、出典の無かった 1 行に出典を付与。内容の変更なし
 - 2026-10-09 — 評価・社内利用での意図しない行動の報告を公開。今後も新事例を報告するとしている（[[sources/research/2026-10-09-investigating-unintended-model-actions]]）

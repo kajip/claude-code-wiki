@@ -1,13 +1,15 @@
 ---
 type: concept
 title: Claude apps gateway
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
   - sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296
   - sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/claude-blog/2026-10-27-manage-costs-and-roi-for-claude-code-on-google-cloud
   - sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # Claude apps gateway
@@ -32,9 +34,17 @@ sources:
 - 2.1.307〜2.1.316 の追加: 共有の月間予算 `pooled_budget`（spend limits の admin API。2.1.316）、`managed.policy_mode: layered`（一致する全ポリシーを重ねる。2.1.316）、Bedrock upstream の `guardrail.input_tagging`（2.1.316）と `guardrail_trace`（2.1.314）、upstream の `groups`（IdP グループで振り分け。フェイルオーバーにも適用。2.1.314）、`oidc.user_id_claim`（2.1.312）。要求が名指しする全モデルを `availableModels`、`deniedModels`、`models` と照合するよう修正（2.1.316）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - Google Cloud での運用（10-27 の記事）: gateway は自己ホストで、Google Cloud のプロジェクト内に置く。IdP グループ別のモデル allowlist、user／IdP group／組織の spend cap（日・週・月）、cap 到達時の 429、75%／95% の警告、spend limits の admin API、テレメトリ送信先の一括設定（検証済みメールと IdP グループを付与）を挙げている。group と組織の cap は各メンバーが継承する既定値（[[sources/claude-blog/2026-10-27-manage-costs-and-roi-for-claude-code-on-google-cloud]]、詳細は [[concepts/claude-on-google-cloud]]）。
 - 2.1.317〜2.1.319 の追加: 管理 API のコストレポート `GET /v1/organizations/analytics/cost`（合計・開発者別・日別・IdP グループ別）と、`admin:` 設定時の IdP グループ日次記録（`admin.identity_retention_days`）（2.1.317）。`admin.pooled_conflict_rule`／`admin.pooled_priority_order`、任意の `login_notice`、`CLAUDE_GATEWAY_LOG_FORMAT=json`、`desktopHome` 無しのポリシー等への起動警告（2.1.319）。`mantle` upstream の `assume_role`（2.1.318）。グループのプール予算が尽きると開発者自身の上限が100%と表示される問題と、Bedrock の "Input is too long." を隠す問題を修正（2.1.317）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
+- 2.1.321〜2.1.328（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）: `attributionProject` 設定で、`admin.billing_group_tag` を設定した gateway 向けにセッションの課金グループを指定（2.1.327）。`x-claude-code-managed-settings-checksum` をヒントヘッダーに追加（2.1.327）。policy の `maxEffortLevel` が無効な値のときの起動警告（2.1.328）。gateway の `/v1/models` が、全 upstream で context window が確実なモデルに `max_input_tokens` を示す。JSON ログの制御文字の二重エスケープを修正（2.1.323）。auto mode は gateway 上の Opus 4.6／Sonnet 4.6 でも使える（2.1.328）。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - 2.1.329: `access_control.allow_cidrs` が空のときの起動警告を、毎回の notice（テキストログでは枠付き）に変更。「ゲートウェイを公開インターネットに出さない」。
+  - 2.1.331: `oidc.groups_jsonpath`（オブジェクトのリストから groups を JSONPath（RFC 9535）の小さな部分集合で読む）、`CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1`（`oidc.use_proxy: true` で `NO_PROXY` を設定していても `https` の IdP のホスト名をプロキシへ渡す）。
+  - 2.1.332: built-in モデル一覧で Sonnet 5.5 が Sonnet 4.5 に代わり2番目に。Claude Desktop は Opus 4.6 を許さないポリシーなら Sonnet 5.5 で開始。2.1.333: ユーザーの spend limit に達したときの 429 に `error.details.error_code: spend_limit_reached`。
+  - 2.1.334: `claude gateway --config <file> --check config`（起動せずに設定を検査。起動時は Postgres 接続の前に不正な managed policy を報告）、`pricing.overrides` に `cache_write_5m`、`cache_write_1h`、`long_prompt`（旧キーも有効）、テレメトリの collector や signal の失敗が他の export とモデル要求を遅らせる問題を修正、managed MCP server に `${...}` のプレースホルダーがあると起動時に警告、ログの改善。2.1.330: ゲートウェイにサインインしたターミナルのサブエージェントの進捗サマリを短いメモから書く。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.329〜2.1.336 のゲートウェイの変更（`oidc.groups_jsonpath`、`--check config`、`spend_limit_reached` ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.323〜2.1.328: `attributionProject`、ヒントヘッダー、`maxEffortLevel` 警告、`/v1/models` の `max_input_tokens`（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-06 — 2.1.317〜2.1.319: コストレポート API、プール予算の優先設定、`login_notice`、`assume_role`、ログの JSON 化ほか（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）
 - 2026-10-27 — Google Cloud でのコスト管理の記事が gateway の spend cap と telemetry を説明（[[sources/claude-blog/2026-10-27-manage-costs-and-roi-for-claude-code-on-google-cloud]]）
 - 2026-10-31 — 2.1.307〜2.1.316: 上記の追加（`pooled_budget`、`layered` policy、guardrail 関連、`groups`、`oidc.user_id_claim`）。`claude auth login` が gateway 必須の環境で gateway サインインを出すように、VS Code のチャットパネルからもサインイン可（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）

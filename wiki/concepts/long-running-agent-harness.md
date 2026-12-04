@@ -1,12 +1,13 @@
 ---
 type: concept
 title: 長時間動くエージェントのハーネス
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes
   - sources/engineering/2026-03-24-harness-design-long-running-apps
   - sources/research/2026-10-01-claude-shaped-science
   - sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop
+  - sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification
 ---
 
 # 長時間動くエージェントのハーネス
@@ -15,7 +16,7 @@ sources:
 
 人が付き添わずに、エージェントを長時間動かし続けるための足場（ループ、同期、テスト、記録、役割分担）の設計。取り込み済みの出典は2本で、2026-02-05 の C コンパイラ実験（[[sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes]]）と、2026-03-24 の generator と evaluator を分ける設計の記事（[[sources/engineering/2026-03-24-harness-design-long-running-apps]]）。どちらも半年以上前の公開で、モデルは当時のもの。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 2026-02-05 の記事（Opus 4.6 の時点。[[sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes]]）:
 
@@ -39,9 +40,11 @@ sources:
 - 設計原則: ハーネスの各部品は「モデルにできないこと」の仮定であり、新モデルが出たら 1 部品ずつ外して再検証する（[[sources/engineering/2026-03-24-harness-design-long-running-apps]]）。
 - 2026-10 の実践例: Claude Code のセッションをプロジェクトごとに分け、全体を束ねるマスターセッション（調整、計算資源の割り当て、検証）と、執筆、検証、敵対的な査読の専用セッションを置いた。compaction で文脈を失うため計画ファイルを定期的にまとめ直させ、時間の見積もりは人が補った（[[sources/research/2026-10-01-claude-shaped-science]]）。
 - 2026-10-22 の記事（Claude Platform 向けの設計指針）: ターンと費用の予算、書き込みの gate は harness に置き、計画は main モデルが自分のコンテキストに書いて更新する単一ループを勧める。サブエージェントを残す条件は、コンテキスト肥大による性能低下が測定できる、破棄できる新しいコンテキストで並列に進めたい、ツール選択が不安定かシステムプロンプトの指示が衝突している、の3つ（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）。2026-03 の分離型との関係は「未解決・矛盾」を参照。
+- 2026-11-16 の記事（Claude Code チームの社内運用）: 検証ループがあれば多数の Claude を並列に動かせる、という立場。差し戻しの防止として、失敗が3ラウンド続けば人に引き継ぎ、検証を強制するゲート（off／observe／enforce、同一セッションで2回ブロックしたら通す）を置く。移行では旧システムを oracle にした differential テストを使う（2026-02 の GCC をオラクルにした手法と同じ発想）。詳細は [[concepts/agent-verification]]（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]、2026-02 の関連は [[sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes]]）。
 
 ## 変更履歴
 
+- 2026-11-16 — 検証ループ、人への引き継ぎ、検証ゲートの運用が公開された（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）
 - 2026-10-22 — 単一エージェントループへ畳む設計指針が公開された（Claude Platform 向け）。モデルの進歩で harness の部品を外す、という 2026-03 の原則と同じ方向（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」14 件を直前の出典のリンクに展開、出典の無かった 2 行に出典を付与。内容の変更なし
 - 2026-10-01 — Claude Code の複数セッションによる研究での実践例が公開された（[[sources/research/2026-10-01-claude-shaped-science]]）

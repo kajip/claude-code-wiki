@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Code Review（GitHub App による PR 自動レビュー）
-updated: 2026-10-22
+updated: 2026-12-04
 sources:
   - sources/claude-blog/2026-10-15-code-review-is-now-generally-available
   - sources/docs/2026-10-16-code-review
@@ -9,6 +9,9 @@ sources:
   - sources/gh-changelog/2026-10-18-v2-1-302
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/platform-docs/2026-10-22-inference-hooks
+  - sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # Code Review
@@ -17,7 +20,7 @@ sources:
 
 Claude が GitHub の PR を自動でレビューする機能。複数エージェントが差分と周辺コードを調べ、検証を経た指摘をインラインコメントとチェックランで返す（[[sources/docs/2026-10-16-code-review]]）。2026-10-15 に研究プレビューから GA になった（[[sources/claude-blog/2026-10-15-code-review-is-now-generally-available]]）。
 
-## 現状（as of 2026-10-22）
+## 現状（as of 2026-12-04）
 
 - 段階: 一般提供（GA）。研究プレビューは終了（[[sources/claude-blog/2026-10-15-code-review-is-now-generally-available]]）。
 - 提供プラン: Team と Enterprise。GitHub のリポジトリ（GitHub Enterprise Server、データレジデンシー付き Enterprise Cloud を含む）が対象（[[sources/docs/2026-10-16-code-review]]）。
@@ -40,6 +43,8 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
 - 収束対策（社内値）: 3回で打ち切り、数回後は差分のみ再レビュー。通るまでの平均レビュー回数は2.08から1.32、5回以上かかる割合は8.9%から1.5%（[[sources/claude-dev/2026-10-15-how-the-claude-code-team-does-code-review]]）。
 - レビュアーの評価: 過去のインシデントと revert を評価セットにして毎日採点し、ノイズは指摘への反応で計測する（[[sources/claude-dev/2026-10-15-how-the-claude-code-team-does-code-review]]）。
 - `REVIEW.md` の書き方（短く、失敗の定義、nit の上限、スキップするパス、ファイルと行の根拠）と導入手順は同記事に詳しい（[[sources/claude-dev/2026-10-15-how-the-claude-code-team-does-code-review]]）。
+- 社内の検証運用（2026-11-16 の記事、公開時点）: レビューは主レビュアーを調整し、2人目の高価なレビュアーは重ねない。各ラウンドに過去の文脈を渡す。レビューはコミット単位で、古いコミットへの合格は無意味。レビュアーの評価は、revert 数、マージ前の却下数、クリーンな変更との比較で行う。詳細は [[concepts/agent-verification]]（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）。
+- `REVIEW.md` の読み込み元（base／既定ブランチ）は、docs の記載（上記）と記事で一致している（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）。
 
 - 2.1.302（2026-10-17）: セットアップの途中で GitHub 接続のために離れた後、管理設定のリポジトリ選択の画面から再開するよう修正（[[sources/gh-changelog/2026-10-18-v2-1-302]]）。
 
@@ -47,9 +52,18 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
 
 - review levels（2.1.304）: Owner が組織に Quick、Standard（既定）、Deep を選び、リポジトリごとに別のレベルも設定できる。管理設定に、GitHub 組織の全リポジトリ（後から追加も含む）をレビューする選択肢が加わった。有効化から 1〜2 分以内に開かれた PR が黙ってスキップされる問題は、再試行して解消（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - 複数の push が重なると最新のコミットをレビューしないことがある問題を修正。再レビューは、以前のブロッキング指摘が未解決の間は LGTM で始めない（2.1.305）（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
+- `/code-review` の変更（2.1.328、11-19 JST 公開）: ほとんどのモデルで、バグと CLAUDE.md 違反のみ報告する（再利用・簡素化・効率化は `/simplify`）。各指摘に Important、Pre-existing、Nit を付け、要約の最後に修正案を添える。問題なしの場合は "Code review found no issues."（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
+- Code Review の管理設定に Download CSV（リポジトリ別・月／週／日のレビューコスト。1リポジトリ、1 GitHub 組織、全体）を追加（2.1.323）（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - 2.1.329: 対象なしの `/code-review`（ほとんどのモデル）は、ブランチ全体を既定ブランチと比べてレビュー（複数コミットのブランチで diff を失う問題も修正）。`/code-review <pr number> --fix` と PR URL は、`gh pr diff` が拒否・失敗したらレビューせず停止。
+  - **REVIEW.md（ローカルレビュー）**: 2.1.333 でリポジトリの既定ブランチのルートの REVIEW.md に従う。2.1.334 でコミットされた変更より上位のフォルダの REVIEW.md にも従う。2.1.335 で、変更のないフォルダだけに REVIEW.md があるリポジトリで "REVIEW.md wasn't followed" と出る問題を修正。
+  - 2.1.334: [Code Review] 設定の "Add a repository" ダイアログで、GitHub 名に大文字のある登録済みリポジトリを選べてしまう問題の修正と、Repositories 表に GitHub 組織経由のレビューレベルの表示（管理画面）。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.329〜2.1.335 の `/code-review`（既定ブランチ比較、REVIEW.md 対応）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.328: `/code-review` が報告範囲をバグと CLAUDE.md 違反に絞り、重要度を付ける。2.1.323: 管理設定に Download CSV（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
+- 2026-11-16 — claude.dev が検証の記事を公開。主レビュアーの調整、コミット単位のレビュー、レビュアー評価の指標を追記（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「現状」の as of を 2026-10-22 に更新。内容の変更なし
 - 2026-10-20〜10-21 — 2.1.304: review levels を CHANGELOG に追加、組織の全リポジトリ選択、有効化直後の PR の取りこぼし修正。2.1.305: 最新コミットの取りこぼしと再レビューの LGTM を修正（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）
 - 2026-10-17 — 2.1.302: セットアップが GitHub 接続後にリポジトリ選択から再開するよう修正（[[sources/gh-changelog/2026-10-18-v2-1-302]]）

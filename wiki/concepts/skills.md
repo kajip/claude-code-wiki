@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Agent Skills（skills）
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation
   - sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5
@@ -10,6 +10,7 @@ sources:
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # Agent Skills（skills）
@@ -28,9 +29,14 @@ skill は `SKILL.md` を含むフォルダで、特定のタスクや分野の�
 - `CLAUDE_CODE_SYNC_SKILLS` を設定し、feature-flag 取得がオフのセッションは、同じマシンの他のセッションが取得した最大 10 分前の claude.ai skills 一覧を再利用する（2.1.311）。サブディレクトリの skills が Bash の `cd` 後に見つからない問題も修正（2.1.312）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - （2026-10-22 の記事、Claude Platform で作るエージェント向け。Claude Code の仕様ではない）skills は「チームの仕事の進め方」（手順、ルール、判断）に向き、ナレッジは検索ツールか skill 内の参照ファイルに置く。複数のサブエージェントを skills 付きの単一エージェントに畳む構成が、品質・費用・遅延で上回ることが多いとされる（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）。記事は `/skill-creator`（skill の作成と、既存 skill の整理・重複排除・再構成）と `/skill-doctor`（各 skill の費用と利用頻度を見て不要なものを削除）を挙げる。この2コマンドは docs では未確認（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）。
 - 同梱の skill の例は [[concepts/claude-api-skill]]。プラグイン（mods）の標準レイアウトにも `skills/` がある（[[concepts/mods]]、[[sources/docs/2026-10-10-mods]]）。
+- **MCP サーバーのスキル（beta、2.1.332）**: `/` メニューに `server:skill` として表示され、他のスキルは元の名前のまま（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。→ [[concepts/mcp]]
+- 2.1.332: `PreSkillShellCommand` hook イベントで、skill やコマンドのインライン shell コマンドをロード時に拒否できる。`computer-use` は computer use が有効な Mac で予約済みの skill 名になり、同名の自分の skill やコマンドはロードされない（起動時に改名を促す notice）（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
+- 2.1.330: `model` を設定した skill（`context: fork` 以外）は、サブエージェント、fork、compaction、`/recap` をセッションのモデルに留める（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
+- 2.1.334: 4,096 超の skill があるセッションが resume のたびに skill 一覧を再送して prompt cache を失う問題を修正。2.1.335: クラウドセッションがリポジトリの `.claude/skills` にあるプラグインと mods をロードする（plugin の外へ `../` で出る hook はそこでは失敗し、shell コマンドをブロックしうる）。2.1.336: `disable-model-invocation: true` の skill を、Claude の作業中に送ったメッセージで頼むとターミナルで拒否される問題を修正（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 
 ## 変更履歴
 
+- 2026-12-04 — MCP サーバーのスキル（beta、2.1.332）、`PreSkillShellCommand`、予約名 `computer-use` などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-02 — 2.1.311〜2.1.314 の skills 関連（`CLAUDE_CODE_SYNC_SKILLS`、`.trash` の上限）と、2026-10-22 の記事の `/skill-creator`・`/skill-doctor` を追記（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]、[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）
 - 2026-10-22 — skills の標準を AAIF に寄贈すると発表（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）
 - 2026-10-20 — 2.1.304: skill hooks の上限（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）

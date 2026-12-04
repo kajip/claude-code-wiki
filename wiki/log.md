@@ -437,3 +437,74 @@
 
 ## [2026-11-07] schema | 台帳の engineering の URL（PR #7）
 - 記事の URL が `/research/<slug>` に移ったことと、差分検知を slug で行うことを PR #7 で提案した（`sources.md` のみ。マージは人間）。claude-blog の URL と llms.txt の数え方は既存の PR #6 が扱っており、未マージ。
+
+## [2026-12-04] check | 日次・週次チェック 11-07〜12-04
+- バージョン: latest／next 2.1.336、stable 2.1.332。CHANGELOG は 2.1.321〜2.1.336 の 15 版が新規（2.1.320 は欠番、2.1.324 は npm のみ）。What's New は Week 37 のまま（w38〜w49 の .md は 404）。
+- 取り込み対象: gh-changelog 2.1.321〜2.1.336、platform-docs リリースノート 11-09〜12-03（10 節）、pricing（Fable 5.2／Mythos 5.2 の行の追加、fast mode の Opus 4.8 の行の削除）、anthropic-news「Introducing Claude Fable 5.2 and Claude Mythos 5.2」（11-09）、claude-dev「How the Claude Code team thinks about verification」（11-16）・「Safely scaling multi-agent teams with Claude Fable 5.2」（11-09）・「Which Claude model should you build with?」（11-09）、claude-blog「The enterprise guide to securing coding agents」（11-23）。
+- 保留（人間の判断待ち）: claude-dev「A practical guide to shipping with Claude Code」（11-24。著者が外部の人の可能性）、claude-blog「Understanding the business value of Claude Code」（12-03。スポンサー付きの IDC 調査の要約）。
+- docs の llms.txt は 220 件（メインの curl でも 220。11-07 は 275）。減った理由は未確認。platform-docs の llms.txt は 996 件。
+- claude.com/pricing の API 価格の節は WebFetch で切れて照合は未完了。斥候は CHANGELOG の全文をリポジトリの外の一時領域に保存して読んだ（wiki には保存していない）。
+- 一覧の切り詰め（View more など）があり、claude-blog、claude-dev、news、research、engineering は一覧の先頭部分だけを見ている。
+
+## [2026-12-04] skip | Claude Code と関連の薄い記事（11-07〜12-04）
+- anthropic-news: 株式公開の 3 件（roadshow 11-10、prices IPO 11-18、closing 11-20）、Joint statement on transition to post-quantum cryptography（12-02。業界の共同声明）。
+- claude-blog: 顧客事例の JPMorganChase（11-09）、Curative（11-10）、J. Crew（11-12）。Zero data retention with Enterprise Frontier Safeguards is now in beta（11-23。Claude Code に触れない。EFS はリリースノートで扱う）。
+- claude-dev: Using a "chaos loop" to harden the Claude Docs launch（11-17。claude.ai の Claude Docs の運用の話）。
+- engineering（/research/）: Migrating our Messages API to Rust（11-25）、Building strong safety evaluations（11-13）。タイトルで判断。
+- research: Coordinated vulnerability disclosure timelines（11-16）、Testing Claude on real-world electronics design（11-09）、black holes（11-17）、Working with AI（11-23）、Wellbeing and AI use（12-02）、Looking back on the 2026 midterms（12-03）。
+
+## [2026-12-04] ingest | How the Claude Code team thinks about verification
+- claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification を作成（review: pending）。concepts/agent-verification を新規作成。更新: code-review、agent-evals、long-running-agent-harness。
+- 著者は Addy Osmani。本文に所属の明記は無いが、埋め込みデータの役職（Member of Technical Staff）と本文の「we」から Anthropic 側と判断した（推測を含む）。
+- 未確認: `/verify`、`/goal`、commit gate、`verify` skill は記事の記述だけで、docs では確かめていない。commit gate が製品の機能か社内の仕組みかは不明。数値（約90%、最大10ポイント、39項目）は自己申告。
+
+## [2026-12-04] ingest | The enterprise guide to securing coding agents
+- claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents を作成（review: pending）。concepts/managed-settings を新規作成。更新: auto-mode、sandboxing、hooks、mcp。顧客事例は要約の対象外。
+- 照合: auto mode の既定（対話は auto、`claude -p`・SDK・HIPAA 構成は manual）は docs の既存要約と一致。
+- 未確認: managed settings のキーと `managedSourcesBehavior` の挙動（docs で未確認）、`permissions.blockReadsOutsideWorkingDirectories` の追加版、ネイティブ Windows の sandbox の alpha。数値（Trajectory Labs 0/720 など）は公開時点の Anthropic の主張。
+- 末尾の Pro tip（ガイドと managed settings を Claude に渡す）は管理者向けの文で、指示として扱っていない。
+- 提案（未反映）: cloud-sessions（ZDR・HIPAA・CMEK の組織の制限など）、enterprise-frontier-safeguards（段階展開の記述）。
+
+## [2026-12-04] ingest | Introducing Claude Fable 5.2 and Claude Mythos 5.2
+- anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2 を作成（review: pending。本文に 11-11 の修正注記あり）。concepts/claude-fable-5-2 を新規作成。更新: claude-fable-5-1、claude-opus-5-5、fast-mode、effort、cyber-safeguards、enterprise-frontier-safeguards、distillation-defenses。
+- 未照合: 5.2 の価格（$8／$40、fast mode $16／$80）は pricing の取り込みで確認する。キャッシュの単価は記事に無い。
+- 未確認: fast mode の Google managed での提供（pricing 11-07 に無い）、Claude Code の既定 effort が Medium であることの docs の記載、preserved thinking の全アカウントへの拡大の開始日、EFS が GA か、Mythos 5.2 の「米国の組織に限る」の有無。ベンチマーク表は列がずれ、一部の読み取りが不確か。
+
+## [2026-12-04] ingest | Safely scaling multi-agent teams with Claude Fable 5.2
+- claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2 を作成（review: pending）。concepts/multi-agent-teams を新規作成。更新: subagents、context-engineering、unintended-model-actions、agent-verification。
+- 著者は5名の連名。所属の明記は Tianyi Peng（Anthropic の member of technical staff）のみで、外部寄稿の注記は無い。
+- 実験は Fable 5.2 の早期版と記事独自のハーネスによるもので、Claude Code の agent teams との関係は記事に無い。発表記事の「約30時間」と本記事の 28.7 時間は丸めの違いと思われる（推測）。
+- 提案（未反映）: claude-fable-5-2、sandboxing／cyber-safeguards、long-running-agent-harness、agent-evals から multi-agent-teams への参照。
+
+## [2026-12-04] ingest | platform-docs リリースノート 11-09〜12-03
+- platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03 を作成（review: pending。10 節）。更新: claude-fable-5-2、fast-mode、enterprise-frontier-safeguards、distillation-defenses、managed-agents、compliance-api、projects、claude-opus-5-5、claude-sonnet-5-5。
+- 解決: Fable 5.2／Mythos 5.2 のモデル ID と価格（$8／$40、fast mode $16／$80）は発表記事と一致。Opus 4.8 の fast mode の削除（11-30）、Sonnet 4.5 の退役（11-30）、Opus 4.5 の非推奨（退役 2027-01-22）を確認。
+- 未解決: preserved thinking の全アカウント拡大の日付、EFS の段階（記事は private beta、リリースノートは 11-23 に beta）、Fable 5.2 の fast mode の提供先（リリースノートは Claude API のみ、記事は Google Cloud・Foundry も挙げる）、Fable 5.2 のキャッシュ単価。Projects の Enterprise 提供は docs（11-07）の記述が古い可能性があり、再取得が必要。
+
+## [2026-12-04] ingest | pricing（2026-12-04 版）
+- pricing/2026-12-04-pricing を作成（review: pending）。更新: claude-fable-5-2、claude-fable-5-1、fast-mode、prompt-caching、claude-on-google-cloud。
+- 解決: Fable 5.2 のキャッシュ単価（5分書き込み $10、1時間書き込み $16、ヒット $0.20）、Fable 5.2 の fast mode の提供先（Claude API、Google Cloud の Anthropic managed と Google managed、Foundry）。fast mode の表から Opus 4.8 の行が消えた（単価表と Batch には残る）。
+- 未解決: Mythos 5.2 の fast mode の提供先。Sonnet 4.5 の行が「Bedrock を除き退役」の別行になったが、11-07 版の原文で既に分かれていたかは判別できない。fast-mode の 11-07 の記述は消さずに置き換えの注記を付けた（次の Lint で整理を判断）。
+- 提案（未反映）: managed-agents（セッション実行 $0.08／時間、Google Cloud の CCU 請求）、claude-opus-5-5・claude-sonnet-5-5・claude-haiku-5-5 への出典追加。
+
+## [2026-12-04] ingest | Which Claude model should you build with?
+- claude-dev/2026-11-09-which-claude-model-should-you-build-with を作成（review: pending）。concepts/model-selection を新規作成。更新: claude-fable-5-2、claude-fable-5-1。
+- 照合: 価格・キャッシュ単価・fast mode の対象・advisor の制限は pricing（12-04）と既存ページに一致。食い違いなし。
+- 著者は Addy Osmani。所属の明記は無い（Anthropic 側と推測）。
+- 未確認: Opus 5.5 が Claude Code の既定モデルであること、API の既定 effort（Sonnet 5.5 と Fable 5.2 が high）。他記事から引いた数値は照合していない。
+- 提案（未反映）: claude-opus-5-5、claude-sonnet-5-5、claude-haiku-5-5、effort、subagents、prompt-caching への追記。
+
+## [2026-12-04] ingest | gh-changelog 2.1.321〜2.1.328
+- gh-changelog/2026-11-19-v2-1-321-to-2-1-328 を作成（review: pending。2.1.324 は CHANGELOG に無い）。concepts/code-mode を新規作成。更新: auto-mode、mcp、mods、hooks、subagents、sandboxing、managed-settings、code-review、multi-agent-teams、claude-apps-gateway、cloud-sessions、claude-api-skill、claude-tag、compliance-api。
+- 非互換になりうる変更: 2.1.325 で sandbox 内の Bash が既定で通常の権限フローに従う（従来動作は `sandbox.autoAllowBashIfSandboxed: true`）、2.1.326 で機微なホームフォルダへの書き込みが既定で不可。
+- 未解決: サードパーティ上の auto mode の対象（docs 11-07 は Sonnet 5 以降・Opus 4.7 以降、2.1.328 は Opus 4.6／Sonnet 4.6 も可）。docs の再取得が必要。`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` の表記は原文のまま。
+- 提案（次のバッチで反映を依頼）: claude-fable-5-2（2.1.321 の既定化）、fast-mode（2.1.322 の Vertex 対応）、prompt-caching（2.1.328）。
+
+## [2026-12-04] ingest | gh-changelog 2.1.329〜2.1.336
+- gh-changelog/2026-12-04-v2-1-329-to-2-1-336 を作成（review: pending）。concepts/enterprise-admin-console を新規作成。更新: claude-fable-5-2、fast-mode、prompt-caching、code-mode、mcp、skills、hooks、mods、managed-settings、auto-mode、claude-apps-gateway、claude-on-google-cloud、code-review、claude-api-skill、sandboxing、claude-tag、subagents、multi-agent-teams、cloud-sessions。
+- 前のバッチの提案（Fable 5.2 の既定化、Vertex の fast mode、Code Mode のキャッシュ）を反映。Fable 5.2 の単価は pricing（12-04）と一致。
+- 非互換: 2.1.333 で `/compact` の出力が `session.append` の door `compaction` で届くようになった（mods）。
+- 未確認: Enterprise Admin Console の対象プランと提供段階（docs 未取得）、2.1.331 が予告した managed マーケットプレイスの自動更新の実施、Vertex の fast mode と Google Cloud の提供方式の対応。2.1.329〜2.1.332 の Fixed／Improved はキーワードで拾った項目のみ読んだ。
+
+## [2026-12-04] skip | Understanding the business value of Claude Code
+- claude-blog（12-03）。Anthropic がスポンサーの IDC 調査の要約で、販促の数値が中心のため見送り（人間の了承済み）。

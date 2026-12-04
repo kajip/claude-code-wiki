@@ -1,7 +1,7 @@
 ---
 type: concept
 title: MCP（Model Context Protocol）
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
   - sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296
   - sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301
@@ -11,6 +11,9 @@ sources:
   - sources/docs/2026-10-22-managed-mcp
   - sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation
   - sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319
+  - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # MCP（Model Context Protocol）
@@ -40,10 +43,26 @@ Claude Code が外部のツールやデータにつなぐためのプロトコ�
 - 組織・標準化: MCP は Agentic AI Foundation（AAIF）に寄贈済み。AAIF は Anthropic が Block と OpenAI と共に前年に共同設立した団体（記事の記述。設立の年月は記事に無い）（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）。同じ AAIF に 2026-10-22 に Agent Skills の標準も寄贈された（[[concepts/skills]]）。寄贈の時期や管理体制の詳細は、この記事には書かれていない。
 - MCP tasks のターミナル対応（2.1.319）: MCP サーバーがタスクとして実行するツール呼び出しは即バックグラウンドに移り、完了時に結果が Claude に伝えられる。feature-flag 取得なしでも動き、無効化は `CLAUDE_CODE_DISABLE_MCP_TASKS=1`、バックグラウンド化だけ止めるのは `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND`（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
 - `deniedMcpServers` の URL エントリは、upstream URL が一致する Anthropic 提供サーバーと、cloud sessions・self-hosted runner のコネクタもブロックする。それ以外のコネクタは名前で deny する（2.1.318）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
+- セキュリティ上の位置づけ（Claude ブログ 2026-11-23、公開時点の記述）: MCP サーバー、plugins、skills、subagent 定義、リポジトリの CLAUDE.md は依存と同じ審査が要る。読み込まれた時点で説明と指示がコンテキストに入るため、呼ばれるまで待つライブラリと違う。対策は marketplace allowlisting と、サーバーの allowlist（baseline は `allowedMcpServers`、locked は `allowManagedMcpServersOnly`）。MCP ツールの応答は prompt injection の経路の1つとして挙げられている。デスクトップアプリが配るコネクタはこの一覧を通らず、組織のコネクタ設定で制限する（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。→ [[concepts/managed-settings]]
 - 古いハンドシェイクの MCP サーバーが接続できない問題、stdio サーバーが空の `AWS_BEARER_TOKEN_BEDROCK` を受け取る問題、`claude mcp add`／`remove` のロック問題などの修正（2.1.317〜2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
+- 2.1.321〜2.1.328 の CHANGELOG（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）:
+  - セキュリティ: MCP の OAuth リクエストで、サーバーがリダイレクトしたとき refresh token などが別ホストへ送られる問題を修正（2.1.321）。MCP サーバーのサインインを完了するツールは、bypass と auto でも確認を求める（2.1.323）。
+  - 設定: `claude mcp add-json <name> -` で stdin から JSON を読める（2.1.327）。`claude mcp add --scope project` は、`.mcp.json` がトップレベルにサーバーを列挙し `mcpServers` キーが無いとき上書きせず停止し、以前の他キー削除は修正（2.1.327）。プロジェクト（`.mcp.json`）のサーバー承認は名前の完全一致で照合（2.1.323）。`deniedMcpServers` の `claude.ai <name>` 形式は cloud と self-hosted runner でも適用（2.1.328）。
+  - hooks／tasks: `mcp_tool` hook の `"onFailure": "block"`（2.1.328）。背景 MCP タスクの質問で Esc は「あとで答える」になり、質問は `/tasks` に残る（2.1.325）。
+  - スキーマ: `anyOf`／`oneOf`／`allOf` で始まる input schema のツールがサードパーティやテレメトリ・feature flag オフで消える問題、不正な schema のツールがリクエストを失敗させる問題を修正し、後者は除外して Claude に理由を伝える（2.1.328）。`/mcp` は schema のために除外されたツール数と理由を表示（2.1.323）。ルート `anyOf`／`oneOf` の引数の型変換（2.1.326）。
+  - 接続: リモート MCP サーバーが長い障害後に切断されたままになる問題は、ホスト名で到達する https のサーバーを約1日バックグラウンドで再試行する形で修正（2.1.327）。MCP SDK は `MCP_SDK_GENERATION=v1` でも v2 クライアントの互換モードで動く（v1 クライアントは削除）（2.1.323）。cloud sessions の MCP ツール説明の上限が 4,096 から 16,384 文字（2.1.325）。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - **MCP サーバーのスキル（beta、2.1.332）**: `/` メニューに `server:skill` として表示。→ [[concepts/skills]]
+  - 2.1.335: `claude mcp add --web`（リモート MCP サーバーを claude.ai コネクタとして追加。有料プラン）。`/mcp enable`／`/mcp disable` は名前なしで MCP 画面を開く（`all` で全サーバー）。Enterprise Admin Console で管理される組織は、"Allow local MCP servers" がオフなら、管理者の allowlist が名指ししない限りローカル MCP サーバーを止める。5 分の OAuth アクセストークンを持つサーバーで毎リクエスト更新していた問題を修正（短命トークンは寿命の半分使う）。→ [[concepts/enterprise-admin-console]]
+  - 2.1.330: `deniedMcpServers` の name エントリは、指名した claude.ai コネクタだけを隠す（同じ URL の他は隠さない。すべて止めるなら正確な URL を deny）。
+  - 2.1.329: `/mcp` のサーバーページに "Server message" 行（リモート HTTP MCP サーバーが接続を拒否したときの JSON-RPC エラーメッセージ）。
+  - 2.1.336: managed MCP servers は、Enterprise Admin Console の組織が設定する `ANTHROPIC_BASE_URL` を受け取らない。HTTP MCP サーバーのツールが最大 25 秒遅れて出る問題（変更通知ストリームが確認応答されない場合）を修正。2.1.334 と 2.1.333 でも、HTTP MCP の hang、CPU、メモリの修正が複数ある。
 
 ## 変更履歴
 
+- 2026-12-04 — MCP サーバーのスキル（beta）、`claude mcp add --web`、`deniedMcpServers` の変更ほかを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.321〜2.1.328: OAuth 秘密のリダイレクト漏洩の修正、`add-json -`、`onFailure: block`、MCP SDK の v1 クライアント削除ほか（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
+- 2026-12-04 — Claude ブログのセキュリティガイド（2026-11-23）から、MCP を依存として審査する考え方と allowlist の baseline／locked の設定名を追記（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）
 - 2026-11-06 — 2.1.317〜2.1.319: MCP tasks をターミナルで対応、`deniedMcpServers` の URL 照合拡大（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）
 - 2026-11-02 — AAIF への寄贈済みという記述を追記（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）
 - 2026-10-22 出典の表記を整理（Lint）: 出典の無かった 1 行に出典を付与。内容の変更なし

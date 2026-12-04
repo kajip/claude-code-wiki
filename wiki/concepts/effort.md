@@ -1,8 +1,9 @@
 ---
 type: concept
 title: effort（思考量の設定）
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
+  - sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2
   - sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1
   - sources/claude-blog/2026-08-14-maximizing-the-value-of-your-claude-code-sessions
   - sources/docs/2026-10-10-prompt-caching
@@ -37,9 +38,11 @@ sources:
 - `CLAUDE_CODE_SUBAGENT_EFFORT` で、他に指定が無いときのサブエージェントの effort を決められる（セッションの effort を継承しない）（2.1.316）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - `ultrathink`: 対話ターミナルで、Anthropic の API 経由の Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.1 では、そのターンを xhigh effort で実行する。作業中に打つと残りのターンで上がる（2.1.311）。VS Code も同様（2.1.316）。`CLAUDE_CODE_DISABLE_ULTRATHINK` で無効化できる（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - 管理者が effort の上限を設けた場合、Claude Code は effort を下げて再試行し、使うレベルを表示する（2.1.314）。表示される effort（スピナー、OpenTelemetry の `effort`、transcript）は、モデルが適用した後の値になった（2.1.312）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
+- Fable 5.2 の既定は、Claude アプリと Claude Code で Medium（発表時点）。Medium で Fable 5.1 より少ないトークンで難題をこなす。FrontierCode 2.0 は High で Opus 5.5 の Max と同程度、コストは約半分（Anthropic の測定）（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。→ [[concepts/claude-fable-5-2]]
 
 ## 変更履歴
 
+- 2026-12-04 — Fable 5.2 の既定 effort（Medium）と effort 別の性能・コストの主張を追記（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — Fable 5.1 の既定 effort（発表記事）を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）
 - 2026-10-31 — 2.1.311〜2.1.316: `ultrathink` を xhigh effort のターンに変更、`CLAUDE_CODE_SUBAGENT_EFFORT` と `CLAUDE_CODE_DISABLE_ULTRATHINK` を追加、管理者の上限時の自動引き下げ（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「現状」の as of を 2026-10-16 に更新。内容の変更なし
@@ -56,3 +59,4 @@ sources:
 - 解決済み（2026-10-10、追記）: 下の「API の記事は Claude API を直接使う場合の説明と読める（推測）」は、platform-docs で確定した。Claude API ではトップレベルの effort 変更で messages のキャッシュが常に無効になり、Claude Code（API キーかサブスクリプション）では残る。別々の経路の話で、食い違いではない（[[sources/platform-docs/2026-10-10-prompt-caching]]、[[sources/docs/2026-10-10-prompt-caching]]）。
 - 未確定: Claude API で、tools と system のキャッシュが無効になるモデルはこのページでは特定できない（[[sources/platform-docs/2026-10-10-prompt-caching]]）。
 - 解決済み（2026-10-10）: Sonnet 5.5 で effort を変えたときにキャッシュが残るかどうか、ブログどうしで書き方が分かれていた（[[sources/claude-dev/2026-09-25-what-a-task-costs-on-opus-5-5]]、[[sources/claude-dev/2026-09-28-building-with-claude-sonnet-5-5]]）。ドキュメントでは、Claude Code を API キーかサブスクリプションで使う場合は残るとされる（[[sources/docs/2026-10-10-prompt-caching]]）。API の記事は Claude API を直接使う場合の説明と読める（推測）。
+- 未確認（2026-12-04）: Fable 5.1 の Claude Code での既定は High（発表時点）、Fable 5.2 は Medium（発表時点）で、5.2 への移行で既定が変わると読める。docs の記載は未確認で、`ultrathink` などの Claude Code の対象に Fable 5.2 が入るかも未確認（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。

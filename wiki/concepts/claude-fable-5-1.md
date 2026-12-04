@@ -1,8 +1,9 @@
 ---
 type: concept
 title: Claude Fable 5.1 と Mythos 5.1
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
+  - sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2
   - sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1
   - sources/pricing/2026-10-22-pricing
   - sources/anthropic-news/2026-09-22-introducing-claude-opus-5-5
@@ -10,6 +11,8 @@ sources:
   - sources/docs/2026-10-10-prompt-caching
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/platform-docs/2026-11-07-fable-5-1-thinking-and-launch-notes
+  - sources/pricing/2026-12-04-pricing
+  - sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with
 ---
 
 # Claude Fable 5.1 と Mythos 5.1
@@ -31,9 +34,15 @@ Fable 5.1 と Mythos 5.1 は同じモデルで、安全策の強さだけが違�
 - thinking: adaptive thinking は常に有効（always on）。既定 effort は `high`（Models overview。[[sources/platform-docs/2026-11-07-fable-5-1-thinking-and-launch-notes]]）。
 - Claude Code の docs では、Fable 5.1 は effort 変更でキャッシュが残るモデルの一つ（[[sources/docs/2026-10-10-prompt-caching]]）。ultrathink の対象でもある（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - 性能: 発表の数値は [[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]] の「具体的な値」を参照（Anthropic による測定）。Opus 5.5 は多くの作業で Fable 5.1 と同程度とされる（[[sources/anthropic-news/2026-09-22-introducing-claude-opus-5-5]]）。
+- 価格ページ（2026-12-04 取得）でも 5.1 の単価は上記のまま（キャッシュヒット $0.25 は 0.025倍、Batch $5／$25）。5.2 の行が上に加わった（[[sources/pricing/2026-12-04-pricing]]）。
+- 後継: 2026-11-09 に Fable 5.2 と Mythos 5.2 が発表された（価格は入力 $8／出力 $40 と、5.1 より低い。出力は最大30%速い。ブロックは約55%減）。→ [[concepts/claude-fable-5-2]]（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
+
+- claude.dev のモデル選択記事（2026-11-09）に出る 5.1 関連: Terminal-Bench 3.0 で 5.1 の max は 58.0%、Opus 5.5 の high は 58.9% でトークンは半分。Claude API では Fable 5.1 が Opus 5.5 の thinking block を読める。Fable 5.2 は 5.1 のフォールバック先（サイバーは Opus 4.8、生物は Opus 5）を引き継ぐ。→ [[concepts/model-selection]]（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）
 
 ## 変更履歴
 
+- 2026-12-04 — claude.dev のモデル選択記事を反映（5.1 の位置づけ、thinking block の互換、フォールバック）（[[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]]）- 2026-12-04 — 価格ページ（12-04 取得）で 5.1 の単価に変更が無いことを確認（入力 $10、出力 $50、キャッシュヒット $0.25、Batch $5／$25）。後継 5.2 は $8／$40（[[sources/pricing/2026-12-04-pricing]]）
+- 2026-12-04 — 後継の Fable 5.2 の発表（2026-11-09）を反映し、後継へのリンクを追記（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — Lint: platform-docs で thinking の常時有効と蒸留対策の対象日（2026-08-31 以降）を照合し、現状と未解決を更新（[[sources/platform-docs/2026-11-07-fable-5-1-thinking-and-launch-notes]]）
 - 2026-11-07 — 発表の原典を取り込み、このページを新規作成（公開日は一覧の表示に従い 2026-09-15）（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）
 

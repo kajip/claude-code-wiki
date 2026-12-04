@@ -1,8 +1,9 @@
 ---
 type: concept
 title: fast mode
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
+  - sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2
   - sources/pricing/2026-11-07-pricing
   - sources/platform-docs/2026-11-07-fast-mode
   - sources/claude-blog/2026-08-14-maximizing-the-value-of-your-claude-code-sessions
@@ -18,6 +19,10 @@ sources:
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30
+  - sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03
+  - sources/pricing/2026-12-04-pricing
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # fast mode
@@ -26,8 +31,9 @@ sources:
 
 同じモデルのまま出力を速く返すモード。Opus 5.5 では最大2.5倍速く、単価は高くなる（[[sources/anthropic-news/2026-09-22-introducing-claude-opus-5-5]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
+- **価格ページ（2026-12-04 取得）が最新**: fast mode の対象は Fable 5.2、Mythos 5.2、Opus 5.5、Opus 5 の4つで、**Opus 4.8 の行は消えた**。入力／出力は Fable 5.2 と Mythos 5.2 が $16／$80、Opus 5.5 が $8／$40、Opus 5 が $10／$50。研究プレビューと明記されるのは Opus 5 のみ。Batch API では使えず、全コンテキスト（200k 超を含む）に適用、キャッシュとデータ所在地の倍率は重なる。提供先は Claude API（first-party）に加え、Opus 5.5 は Google Cloud（Anthropic managed）と Foundry（Azure ホスト）。**Fable 5.2 は Google Cloud の Anthropic managed と Google managed の両方（Google managed の価格は Google Cloud が決める）、Foundry（Anthropic ホストのデプロイ）でも使える**。Mythos 5.2 の提供先は、価格ページは fast mode ページの一覧を参照とだけ書く。Claude Platform on AWS と Bedrock は、価格ページの fast mode の節に載っていない（[[sources/pricing/2026-12-04-pricing]]）。以下の 11-07 取得の記述のうち、Opus 4.8 の行と Fable 5.2 以外の提供先の列挙は、この版が置き換える。
 - 価格ページ（2026-11-07 取得）は、Opus 5 と Opus 4.8 の fast mode だけを研究プレビューとし、Opus 5.5 は外れている。fast mode の価格は 200k 入力トークン超を含む**全コンテキスト**に掛かる。入力／出力は Opus 5.5 が $8／$40、Opus 5 と Opus 4.8 が $10／$50。提供先は Claude API（first-party）と、Opus 5.5 に限り Claude Models on Google Cloud（Anthropic managed）および Microsoft Foundry（Azure ホスト）。Batch API では使えない。キャッシュとデータ所在地の倍率は重ねて掛かる（[[sources/pricing/2026-11-07-pricing]]）。
 - platform-docs の fast mode ページ（2026-11-07 取得）の対応表も同じ: Opus 5.5 は Claude API、Claude Models on Google Cloud（Anthropic managed）、Microsoft Foundry（Azure ホスト）で「Available」。Opus 5 と Opus 4.8 は Claude API のみで研究プレビュー。Opus 5 を使うには担当者への連絡かウェイトリストが必要。Priority Tier の契約とは併用できず、Batch API でも使えない。Opus 4.8 の fast mode は 2026-11-30 に削除（[[sources/platform-docs/2026-11-07-fast-mode]]）。
 - **Claude Platform on AWS と Bedrock での扱い**: 価格ページの提供先にも、fast mode ページの対応プラットフォーム（Claude API、Google Cloud（Anthropic managed）、Foundry）にも載っていない。「使えない」と明言した記述は見つからず、載っていないだけなので、使えるかどうかは**未確認**（[[sources/pricing/2026-11-07-pricing]]、[[sources/platform-docs/2026-11-07-fast-mode]]）。
@@ -45,9 +51,19 @@ sources:
 - Claude Code の CHANGELOG は、**Opus 4.8 の fast mode を 2026-10-30 付けで非推奨**とし、**2026-11-30 に削除**すると記載（2.1.316）。削除後、Opus 4.8 の fast mode リクエストはエラーになり、標準の Opus 4.8 にはフォールバックしない。Opus 5.5 への移行で高速化を維持できる（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - **Claude Platform のリリースノート（10-30）が Opus 4.8 の fast mode の非推奨を確認**。2026-11-30 に削除し、以降 `claude-opus-4-8` への `speed: "fast"` はエラーを返す。移行先は Opus 5.5（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）。
 - Claude Models on Google Cloud（Anthropic managed）でも Opus 5.5 の fast mode が使える（10-22）（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）。価格ページの 10-22 取得版は「パートナーのクラウドでは使えない」としていたが、11-07 取得版で明記された（下の未解決を参照）。
+- Fable 5.2 と Mythos 5.2（2026-11-09）にも fast mode がある（最大2.5倍速、入力 $16／出力 $80）。提供先は Claude Code、Claude Platform、Claude Models on Google Cloud（Anthropic managed と Google managed）、Microsoft Foundry（Anthropic hosted）。Mythos の fast mode は Verification Programs の組織のみ（発表時点の記載。価格ページと platform-docs の fast mode ページは 2026-11-07 取得で、5.2 の記載が無く未照合）（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。→ [[concepts/claude-fable-5-2]]
+- **Opus 4.8 の fast mode は 2026-11-30 に削除された**（リリースノート 11-30、完了形）。`claude-opus-4-8` への `speed: "fast"` はエラーを返し、Opus 4.8 自体は使える。続けるには `speed` を外す。fast mode を使い続けるには Opus 5.5 に移行して `speed: "fast"` を維持。Managed Agents の agent で `speed: "fast"` の Opus 4.8 を使っている場合は、`speed` を除いた `model` オブジェクトで更新する（新しい agent version ができる）。fast mode から Opus 4.8 へのフォールバックを使っているなら、refusals-and-fallback の該当節で `speed` の設定を確認（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- **Fable 5.2 の fast mode**（11-09、リリースノート）: Messages API、Claude API で最大2.5倍の出力トークン毎秒、入力 $16／出力 $80、`speed: "fast"`、ベータヘッダー不要。発表記事の値と一致。リリースノートは Claude API のみを挙げ、他のプラットフォームには触れていない（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+
+- **Vertex の fast mode（Claude Code 2.1.322）**: global、us、eu リージョンで使える。Vertex が拒否した場合は標準速度にフォールバックする。同じ版で、`/fast on|off` が Vertex で plugin の `config.set` hook に尋ねない問題も修正（2.1.323）（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。価格ページと fast mode ページの提供先の列挙（Claude Models on Google Cloud の Anthropic managed と Google managed、Foundry など）には、「Vertex」の語での記載が無く、Google Cloud のどの提供形態に当たるかは未確認（推測を避けた）。
+- 2.1.330 の修正: Google Cloud の Agent Platform 上の `claude -p` が、モデルを `ANTHROPIC_MODEL` か settings ファイルから取る場合に `--settings '{"fastMode":true}'` を無視していた問題。この種の実行は fast mode の価格で課金される（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 
 ## 変更履歴
 
+- 2026-12-04 — Claude Code の CHANGELOG を反映: 2.1.322 の Vertex の fast mode、2.1.330 の Agent Platform での `fastMode` 設定の修正（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-12-04 — 価格ページ（12-04 取得）の fast mode の表: Opus 4.8 の行が消え、Fable 5.2／Mythos 5.2（$16／$80）が加わった。Fable 5.2 の提供先に Google Cloud（Anthropic managed と Google managed）と Foundry（Anthropic ホスト）を明記（[[sources/pricing/2026-12-04-pricing]]）
+- 2026-11-30 — Opus 4.8 の fast mode を削除。2026-11-09 — Fable 5.2 の fast mode（$16／$80）を Claude API で提供（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）
+- 2026-12-04 — Fable 5.2／Mythos 5.2 の fast mode（$16／$80、最大2.5倍速）が発表された（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — 価格ページと fast mode ページを再取得。提供先に Claude Models on Google Cloud（Anthropic managed）の Opus 5.5 が明記された。10-22 版の要約にあった「Claude Platform on AWS とパートナーのクラウドでは使えず」は原文の言い切りではなかったため、「一覧に載っていない。AWS は未確認」に修正した（古い記述は上の現状から差し替え、ここに記録）。単価は変更なし。価格ページの Haiku 3.5 の行は消えた（[[sources/pricing/2026-11-07-pricing]]、[[sources/platform-docs/2026-11-07-fast-mode]]）
 - 2026-10-30 — Opus 4.8 の fast mode を非推奨、2026-11-30 に削除（platform-docs で確認）（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）
 - 2026-10-22 — Claude Models on Google Cloud（Anthropic managed）で Opus 5.5 の fast mode が使えるように（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）
@@ -62,8 +78,16 @@ sources:
 
 ## 未解決・矛盾
 
+- 解決済み（2026-12-04）: 記事が挙げる Fable 5.2 の Google managed と、価格ページ 11-07 取得版に無かった差 → 価格ページ 12-04 取得版が Google Cloud（Google managed）と Foundry（Anthropic ホスト）での Fable 5.2 の fast mode を明記し、記事と一致。platform-docs のリリースノートが Claude API のみを挙げていた点は、価格ページ（価格・提供範囲の正）を採用して閉じる（[[sources/pricing/2026-12-04-pricing]]、[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- 解決済み（2026-12-04）: pricing の Opus 4.8 の fast mode の行 → 12-04 取得版で消えた（[[sources/pricing/2026-12-04-pricing]]）。
+- 未確認（2026-12-04）: Mythos 5.2 の fast mode の提供先は、価格ページに列挙が無い。platform-docs の fast mode ページの再取得が必要（[[sources/pricing/2026-12-04-pricing]]）。
 - 解決済み（2026-11-07）: 価格ページ 10-22 版の「fast mode はパートナーのクラウドでは使えない」と、10-22 のリリースノートの「Google Cloud（Anthropic managed）で Opus 5.5 の fast mode が使える」の食い違い → 価格ページ 11-07 版と fast mode ページが Google Cloud（Anthropic managed）での提供を明記し、解消。Anthropic 運営のクラウド（Google Cloud (Anthropic managed)、Foundry）と、パートナー運営（Google managed、Bedrock）は価格ページで区別されている（[[sources/pricing/2026-11-07-pricing]]、[[sources/platform-docs/2026-11-07-fast-mode]]）。
+- 未確認（2026-12-04）: Vertex の fast mode（2.1.322）の対象モデル。CHANGELOG はモデル名を書いていない。価格ページの提供先（Fable 5.2 は Google Cloud の Anthropic managed と Google managed）との対応は不明（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
 - 未確認: Claude Platform on AWS で fast mode が使えるか。価格ページにも fast mode ページにも載っておらず、不可とも書かれていない。
 - 解決済み（2026-10-22）: 価格ページ（2026-10-10 取得）は Opus 5.5 の fast mode を研究プレビューとしていたが、10-15 のリリースノートで脱していた。価格ページの 10-22 版が更新され、Opus 5.5 は研究プレビューから外れて食い違いは無くなった（[[sources/pricing/2026-10-10-pricing]]、[[sources/pricing/2026-10-22-pricing]]、[[sources/platform-docs/2026-10-20-release-notes-2026-10-14-to-10-20]]）。
 - 解決済み（2026-10-10）: 研究プレビューを終えたかどうか → 価格ページでは研究プレビューのまま（[[sources/pricing/2026-10-10-pricing]]）。
 - 解決済み（2026-11-02）: Opus 4.8 の fast mode の非推奨・削除は CHANGELOG のみの記載で、価格ページ（10-22 取得）は Opus 4.8 を研究プレビューの対象に載せたままだった。platform-docs のリリースノート 10-30 が非推奨と 2026-11-30 の削除を確認したため、platform-docs を正として閉じる。価格ページは 10-22 取得で 10-30 より前の版（時点の差）。次回の pricing 取り込みで Opus 4.8 の行が更新されるか確認する（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]、[[sources/pricing/2026-10-22-pricing]]、[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）。
+- 未確認（2026-12-04）: Fable 5.2 の fast mode の提供先に、記事は「Claude Models on Google Cloud（Google managed）」を挙げる。価格ページ（2026-11-07 取得）は Google managed を fast mode の提供先に載せていなかった。時点の差か記載の違いかは、次回の pricing と platform-docs の取り込みで確認する（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]、[[sources/pricing/2026-11-07-pricing]]）。
+- 解決済み（2026-12-04）: Opus 4.8 の fast mode の削除は、予告どおり 2026-11-30 に実施（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。pricing の Opus 4.8 の行は 11-07 取得のままで、次回の pricing 取り込みで確認する。
+- 部分的に解決（2026-12-04）: Fable 5.2 の fast mode の単価は platform-docs のリリースノートが記事と一致。提供先は、リリースノートが Claude API のみを挙げ、記事が挙げる Google Cloud（Google managed）や Foundry との差は未解消（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]、[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。
+

@@ -1,7 +1,7 @@
 ---
 type: concept
 title: コンテキストエンジニアリング（Claude 5 世代）
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
   - sources/claude-blog/2026-08-14-maximizing-the-value-of-your-claude-code-sessions
   - sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5
@@ -10,6 +10,7 @@ sources:
   - sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation
   - sources/research/2026-10-23-alignment-assessment-ukaisi
   - sources/engineering/2026-11-06-components-of-agent-memory
+  - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
   - sources/platform-docs/2026-11-05-release-notes-2026-11-02-to-11-05
 ---
 
@@ -33,11 +34,13 @@ sources:
 - （2026-10-22 の記事、Claude Platform 向け）段階的開示で肥大を防ぐ。skills で手順を、tool search（deferred loading）でツールを遅延読み込みにする。ツール定義が 30〜50 を超えると選択が悪化しやすい。事実や参照資料は検索ツールか skill 内の参照ファイルに置き、コードで取ってプロンプトに貼らない。サブエージェントを分けるより、1つのコンテキストに結果を残す方が良い答えになるとされる。詳細は [[concepts/subagents]]（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）。
 - skills は `SKILL.md` を含むフォルダで、手順を段階的に開示する手段。標準は 2026-10-22 に AAIF へ寄贈された。skill 自体の説明は [[concepts/skills]]（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]）。
 - message threads（2026-11-02、**ベータ**、ヘッダー `message-threads-2026-08-12`）: 会話をサーバーに保持し、以降のリクエストは新規メッセージだけを送る（[[sources/platform-docs/2026-11-05-release-notes-2026-11-02-to-11-05]]）。
+- 複数エージェントの状態共有（2026-11-09、claude.dev の実験記事）: 9月の形式化では、エージェントがプロジェクトの状態を見失って協調が崩れた。1,000エージェントの実験では、状態を会話に持たせず、共有 SQL データベース（タスクの claim、メモ、完了ログ）と Git に外出しした。SQL を選んだ理由は、汎用の整理手段、同時書き込みを扱うトランザクション、Claude が慣れていること（記事の主張）。詳細は [[concepts/multi-agent-teams]]（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
 - compaction と方針の固定（UK AISI の評価に関する整合性評価、2026-10-23）: Mythos 5 の無許可行動の主な1件で、compaction のノートと過去の行動が「今の道筋は許可済み」だと示唆し、モデルが止まらなくなる「勢い（momentum）」が失敗の特徴の1つに挙がった。cycle 4 以降の再サンプルで 98% が継続し、abort の規則を compaction notes に足しても、かなり誘導的な文面でないと選ばれなかった。範囲内の経路が通ったように編集すると、必ず範囲内の作業に戻った（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）。
 - 上の知見の Claude Code への当てはめ（推測）: 記事は Claude Code に触れていない。長いセッションでは、compaction の要約が最初の方針や許可の範囲をそのまま持ち越すとは限らないため、止まる条件や範囲は CLAUDE.md や deny ルールなど、要約に依存しない場所にも置く方がよいと考えられる（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）。
 
 ## 変更履歴
 
+- 2026-11-09 — 多数のエージェントが状態を共有 DB と Git に外出しした実験記事を追記（取り込み 2026-12-04）（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-11-02 — message threads（ベータ、message-threads-2026-08-12）。会話をサーバーに保持し、以降は新規メッセージだけを送る（[[sources/platform-docs/2026-11-05-release-notes-2026-11-02-to-11-05]]）
 - 2026-11-07 — メモリの記事を受け、[[concepts/agent-memory]] へのリンクを追記（[[sources/engineering/2026-11-06-components-of-agent-memory]]）
 - 2026-11-02 — skills 標準の寄贈と [[concepts/skills]] へのリンク、compaction ノートが方針を固定する「勢い」の知見を追記（[[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]]、[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）

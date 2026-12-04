@@ -1,6 +1,6 @@
 # Index
 
-最終更新: 2026-11-07（要約 88・概念 35）
+最終更新: 2026-12-04（要約 97・概念 42）
 
 ## 状態
 
@@ -12,6 +12,8 @@
 ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行要約（公開日）`
 
 ### gh-changelog
+- [[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]] — 2.1.329〜2.1.336。Enterprise Admin Console 組織のサインイン（hooks、status line、base URL）、MCP サーバーのスキル（beta）、mods API の大幅拡張、`PreSkillShellCommand`／`Interrupt` hook、auto mode の第三者クラウドでの既定開始（2026-12-04）
+- [[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]] — 2.1.321〜2.1.328。Code Mode（実験的）の追加、sandbox 内 Bash が通常の権限フローに従う既定へ（`sandbox.autoAllowBashIfSandboxed`）、サンドボックスと権限の大幅な締め付け、サードパーティ上の Opus 4.6／Sonnet 4.6 に auto mode、`mcp_tool` hook の `onFailure: block`、Fable 5.2 が Fable の既定、Vertex の fast mode（2026-11-19）
 - [[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]] — 2.1.317〜2.1.319。auto mode はサーバーが確認できない呼び出しを尋ねるか拒否に変更（組み込み分類器へのフォールバック廃止）、`permissions.denyInsteadOfPrompting`、MCP tasks のターミナル対応、gateway のコストレポート API、Bash 権限バイパスやサンドボックス脱出の修正（2026-11-06）
 - [[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]] — 2.1.306〜2.1.316。Opus 4.8 の fast mode 非推奨（11-30 削除）、`CLAUDE_CODE_SUBAGENT_EFFORT`、ultrathink を xhigh effort に、`permissions.blockWritesOutsideWorkingDirectories`、bypass の `rm` 即時拒否、Claude apps gateway の pooled budget ほか、アイドル時 compaction（2026-10-31）
 - [[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]] — 2.1.303〜2.1.305。`sandbox.allowNestedUserNamespaces`（ファイル保護を回避しうる）、`allowedMcpServers` が managed-mcp.json の一部 stdio サーバーを絞り込まなくなる変更、mods の `decider: "person"` ほか、Code Review の review levels（2026-10-21）
@@ -20,6 +22,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296]] — 2.1.290〜2.1.296。mods の API、Claude apps gateway、MCP 2026-07-28 の既定化、Haiku 5.5 の追加、セキュリティ修正（2026-10-10）
 
 ### claude-blog
+- [[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]] — Claude Code のセキュリティガイド。判断層（probe、auto mode 分類器）と固定境界（permission rules、hooks、sandbox）の2層、4つのリスク、managed settings の baseline／locked、数値は公開時点の主張（2026-11-23）
 - [[sources/claude-blog/2026-10-27-manage-costs-and-roi-for-claude-code-on-google-cloud]] — Google Cloud 上の Claude Code のコスト管理と ROI（control／track／prove。gateway の spend cap、OTel、BigQuery、impact 指標）（2026-10-27）
 - [[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]] — サブエージェントをいつ main loop に畳むか（skills と tool search による段階的開示、移行手順）。Claude Platform 向け（2026-10-22）
 - [[sources/claude-blog/2026-10-15-code-review-is-now-generally-available]] — Code Review が研究プレビューから GA（Team／Enterprise、Quick／Standard／Deep、約3倍速）（2026-10-15）
@@ -37,6 +40,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/claude-blog/2026-08-06-run-claude-code-sessions-on-your-own-compute]] — self-hosted environments が public beta（Team／Enterprise、runner は Fixed／On-demand）（2026-08-06）
 
 ### anthropic-news
+- [[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]] — Fable 5.2 と Mythos 5.2 の発表。同一モデルで安全策が違う。5.1 より低価格（入力 $8／出力 $40）で出力は最大30%速い。fast mode は $16／$80。ブロック約55%減、preserved thinking を全アカウントへ、EFS は private beta（2026-11-09）
 - [[sources/anthropic-news/2026-10-22-donating-agent-skills-to-the-agentic-ai-foundation]] — Agent Skills を AAIF に寄贈。70超の基盤が採用、skills 100万件、ロードマップ（版管理、提案プロセス、セキュリティ指針）（2026-10-22）
 - [[sources/anthropic-news/2026-10-15-an-update-on-independent-evaluators]] — 独立評価者の方針。METR に社員並みのアクセス、SecureBio・Accenture も参加、アクセスは3段階（2026-10-15）
 - [[sources/anthropic-news/2026-10-14-2026-us-midterms]] — 米中間選挙に向けた安全策。公式の投票情報、政治的中立性 99%、多段階の誤用向け classifier（2026-10-14）
@@ -52,6 +56,9 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/anthropic-news/2026-02-23-making-of-claude-code]] — 特集「The Making of Claude Code」。clide から Claude CLI、2025-02 の research preview 公開までの開発経緯の証言集（2026-02-23、日は一覧の表示）
 
 ### claude-dev
+- [[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]] — Claude Code チームの検証の考え方。E2E・property・differential の3種のテストと、verify skill、3ラウンドで人に引き継ぎ、commit gate（off／observe／enforce）、レビュアーの評価（2026-11-16）
+- [[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]] — Fable 5.2 早期版の1,000エージェント（lead 1＋helper 999）が Git と共有 Postgres だけで Fermat の最終定理の Lean 形式化を28.7時間で再現。sandbox・実行前の分類器・オフライン監視の3層の安全策（2026-11-09）
+- [[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]] — Haiku 5.5／Sonnet 5.5／Opus 5.5／Fable 5.2 の使い分け。開始点は Opus 5.5 の medium、effort が先、混在と移行の互換性（2026-11-09）
 - [[sources/claude-dev/2026-10-15-how-the-claude-code-team-does-code-review]] — Claude Code チームのコードレビュー運用（AI レビュー、リスク別承認、収束対策、社内の数値）（2026-10-15）
 - [[sources/claude-dev/2026-10-08-building-effective-agent-automations]] — Managed Agents（ベータ）で定期実行するエージェントの参考実装（2026-10-08）
 - [[sources/claude-dev/2026-10-06-claude-code-in-the-cloud]] — cloud sessions の手引き。コマンド、環境、制限、セキュリティ（2026-10-06）
@@ -102,6 +109,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/research/2026-09-29-glm-5-3-and-the-spread-of-advanced-cyber-capabilities]] — GLM-5.3 の分析。回避しやすい安全策と、Claude の API 側の対策、防御側へのアクセス方針（2026-09-29）
 
 ### platform-docs
+- [[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]] — Platform リリースノート 11-09〜12-03。Fable 5.2／Mythos 5.2（$8／$40、5.1 から互換性を壊す4変更）、EFS ベータ、Sonnet 4.5 退役、Opus 4.8 の fast mode 削除、Opus 4.5 非推奨、Managed Agents の self-hosted と Bedrock ベータ、Terraform provider（2026-12-03）
 - [[sources/platform-docs/2026-11-07-fast-mode]] — fast mode の提供範囲（Opus 5.5 は Claude API、Google Cloud (Anthropic managed)、Foundry）、Opus 4.8 の 11-30 削除（日付なし、取得 2026-11-07）
 - [[sources/platform-docs/2026-11-07-fable-5-1-thinking-and-launch-notes]] — Fable 5.1 の always-on thinking と 2026-08-31 以降の preserved thinking 確認用の抜粋（公開日不明。Sep 1 の項ほか）
 - [[sources/platform-docs/2026-11-05-release-notes-2026-11-02-to-11-05]] — Platform リリースノート 11-02〜11-05。message threads（beta、message-threads-2026-08-12）、Mythos 5／Opus 4.7／Sonnet 4.6 のテキスト透かし、Console の IP allowlist（beta）、Admin API のメンバーのサインアウト（beta）（2026-11-05）
@@ -113,6 +121,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/platform-docs/2026-10-09-release-notes-2026-09-10-to-10-09]] — Claude Platform のリリースノート（09-10〜10-09）。5.5 世代のモデル、Managed Agents、compaction on demand、Sonnet 4.5 の廃止予告（2026-10-09）
 
 ### pricing
+- [[sources/pricing/2026-12-04-pricing]] — Claude API の価格（12-04 取得）。Fable 5.2／Mythos 5.2 の行（$8／$40、キャッシュヒット $0.20、Batch $4／$20）と fast mode（$16／$80）が加わり、fast mode の表から Opus 4.8 が消えた（公開日なし）
 - [[sources/pricing/2026-11-07-pricing]] — Claude API の価格。Haiku 3.5 の行が消え、fast mode の提供先に Opus 5.5 の Claude Models on Google Cloud (Anthropic managed) が明記された。単価は変更なし（日付なし、取得 2026-11-07）
 - [[sources/pricing/2026-10-22-pricing]] — Claude API の価格（現行の全行）。Opus 5.5 の fast mode が研究プレビューから外れ、fast mode の料金は全コンテキストに掛かる（日付なし、取得 2026-10-22）
 - [[sources/pricing/2026-10-10-pricing]] — Claude API の価格表。キャッシュの倍率、fast mode、Batch（公開日不明。取得 2026-10-10）
@@ -121,41 +130,48 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 
 形式: `- [[concepts/<slug>]] — 1行要約（出典数）`
 
-- [[concepts/agent-evals]] — エージェントの評価（evals）（出典 6）
-- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 17）
+- [[concepts/agent-evals]] — エージェントの評価（evals）（出典 7）
+- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 20）
 - [[concepts/agent-memory]] — エージェントのメモリと dreaming（出典 3）
+- [[concepts/agent-verification]] — エージェントによる検証（verification。テスト3種、verify skill、検証ゲート、検証器の評価）（出典 3）
 - [[concepts/autonomous-replication]] — 自律的な複製（ARA）と AI ワーム（出典 2）
-- [[concepts/claude-api-skill]] — claude-api スキル（出典 9）
-- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 5）
+- [[concepts/claude-api-skill]] — claude-api スキル（出典 11）
+- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 7）
 - [[concepts/claude-code-quality-incidents]] — Claude Code の品質低下の報告と原因（2026年3〜4月）（出典 1）
-- [[concepts/claude-fable-5-1]] — Fable 5.1 と Mythos 5.1（価格、effort の既定、安全策、アクセス）（出典 7）
+- [[concepts/claude-fable-5-1]] — Fable 5.1 と Mythos 5.1（価格、effort の既定、安全策、アクセス）（出典 10）
+- [[concepts/claude-fable-5-2]] — Fable 5.2 と Mythos 5.2（価格、速度、effort の既定、安全策、アクセス、Opus 5.5 との使い分け）（出典 7）
 - [[concepts/claude-haiku-5-5]] — Claude Haiku 5.5（出典 6）
-- [[concepts/claude-on-google-cloud]] — Claude on Google Cloud（Anthropic managed の提供と Claude Code のコスト管理）（出典 5）
-- [[concepts/claude-opus-5-5]] — Claude Opus 5.5（出典 17）
-- [[concepts/claude-sonnet-5-5]] — Claude Sonnet 5.5（出典 7）
-- [[concepts/claude-tag]] — Claude Tag（Claude in Slack）（出典 8）
-- [[concepts/cloud-sessions]] — cloud sessions（Claude Code in the cloud）（出典 10）
-- [[concepts/code-review]] — Code Review（GitHub App による PR の自動レビュー）（出典 6）
-- [[concepts/compliance-api]] — Compliance API の対象範囲と GA／ベータの状況（出典 3）
-- [[concepts/context-engineering]] — コンテキストエンジニアリング（Claude 5 世代）（出典 8）
-- [[concepts/cyber-safeguards]] — サイバー・安全策と Cyber Verification Program（出典 20）
-- [[concepts/distillation-defenses]] — 蒸留攻撃への対策（preserved thinking、推論抽出の遮断）（出典 7）
-- [[concepts/effort]] — effort（思考量の設定）（出典 12）
-- [[concepts/enterprise-frontier-safeguards]] — Enterprise Frontier Safeguards（EFS。顧客管理ストレージ、CMEK、自動レビューの opt-in。Claude Code も対応先）（出典 2）
-- [[concepts/fast-mode]] — fast mode（出典 15）
-- [[concepts/hooks]] — hooks（設定のフック）（出典 8）
-- [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 4）
-- [[concepts/managed-agents]] — Claude Managed Agents（出典 7）
-- [[concepts/mcp]] — MCP（Model Context Protocol）（出典 8）
-- [[concepts/mods]] — mods（Claude Code mods）（出典 8）
+- [[concepts/claude-on-google-cloud]] — Claude on Google Cloud（Anthropic managed の提供と Claude Code のコスト管理）（出典 8）
+- [[concepts/claude-opus-5-5]] — Claude Opus 5.5（出典 19）
+- [[concepts/claude-sonnet-5-5]] — Claude Sonnet 5.5（出典 8）
+- [[concepts/claude-tag]] — Claude Tag（Claude in Slack）（出典 10）
+- [[concepts/cloud-sessions]] — cloud sessions（Claude Code in the cloud）（出典 12）
+- [[concepts/code-review]] — Code Review（GitHub App による PR の自動レビュー）（出典 9）
+- [[concepts/code-mode]] — Code Mode（Claude が JavaScript を書いてツールを呼ぶ実験的・オプトインのモード。2.1.323〜）（出典 2）
+- [[concepts/compliance-api]] — Compliance API の対象範囲と GA／ベータの状況（出典 5）
+- [[concepts/context-engineering]] — コンテキストエンジニアリング（Claude 5 世代）（出典 9）
+- [[concepts/cyber-safeguards]] — サイバー・安全策と Cyber Verification Program（出典 21）
+- [[concepts/distillation-defenses]] — 蒸留攻撃への対策（preserved thinking、推論抽出の遮断）（出典 9）
+- [[concepts/effort]] — effort（思考量の設定）（出典 13）
+- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 1）
+- [[concepts/enterprise-frontier-safeguards]] — Enterprise Frontier Safeguards（EFS。顧客管理ストレージ、CMEK、自動レビューの opt-in。Claude Code も対応先）（出典 4）
+- [[concepts/fast-mode]] — fast mode（出典 20）
+- [[concepts/hooks]] — hooks（設定のフック）（出典 11）
+- [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 5）
+- [[concepts/managed-agents]] — Claude Managed Agents（出典 8）
+- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 3）
+- [[concepts/mcp]] — MCP（Model Context Protocol）（出典 11）
+- [[concepts/mods]] — mods（Claude Code mods）（出典 10）
+- [[concepts/model-selection]] — モデル選択（Fable・Opus・Sonnet・Haiku の使い分け）と effort の順序（出典 3）
+- [[concepts/multi-agent-teams]] — 大規模マルチエージェントチームの協調（共有 DB、タスクツリー）と3層の安全策（出典 4）
 - [[concepts/oss-scanner]] — OSS Scanner（OSS 向けの無償・opt-in の脆弱性発見サービス）（出典 4）
-- [[concepts/projects]] — Projects（作り直された Projects）（出典 4）
-- [[concepts/prompt-caching]] — プロンプトキャッシュとセッションの費用（出典 13）
+- [[concepts/projects]] — Projects（作り直された Projects）（出典 5）
+- [[concepts/prompt-caching]] — プロンプトキャッシュとセッションの費用（出典 16）
 - [[concepts/routines]] — routines（ルーティン）（出典 6）
-- [[concepts/skills]] — Agent Skills（skills）（出典 7）
-- [[concepts/sandboxing]] — サンドボックスと隔離（封じ込め）の設計と教訓（出典 8）
-- [[concepts/subagents]] — サブエージェント（出典 13）
-- [[concepts/unintended-model-actions]] — モデルの意図しない行動と、運用上の安全策（出典 2）
+- [[concepts/skills]] — Agent Skills（skills）（出典 8）
+- [[concepts/sandboxing]] — サンドボックスと隔離（封じ込め）の設計と教訓（出典 11）
+- [[concepts/subagents]] — サブエージェント（出典 16）
+- [[concepts/unintended-model-actions]] — モデルの意図しない行動と、運用上の安全策（出典 3）
 
 ## 分析（analysis）
 

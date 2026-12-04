@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Claude Tag（Claude in Slack）
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/claude-blog/2026-09-14-agentic-coding-is-straining-ci
   - sources/claude-dev/2026-09-23-how-we-made-claude-ai-faster
@@ -11,6 +11,8 @@ sources:
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/engineering/2026-10-13-redesigning-source-control
   - sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # Claude Tag（Claude in Slack）
@@ -45,9 +47,13 @@ Slack から Claude を動かす機能。Claude Code そのものではないが
 
 - 2.1.304: チャンネルが Enterprise Grid の複数 workspace に共有されたときに黙る問題を修正（1 回だけ新しいスレッドで @ するよう通知）。スレッド外の `@Claude !fork` に、スレッド内で実行するよう伝える非公開メッセージを返す（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - 2.1.305: 管理画面の Add の検索で、Claude が未参加の公開 Slack チャンネルも出る。access bundle で別の GitHub アカウントに移ったリポジトリを再追加できる。Slack スレッドの routine が、別の routine による会話再開の後や、会話終了後に投稿されない問題を修正（終了後の実行はスキップし、作成者に通知）。大きな組織で、チャンネル一覧の読み込み中でも plugin、skill、bundle を編集できる（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
+- Slack で開始した Claude Tag セッションを、Enterprise プランの Compliance API に追加（beta。セッション一覧と transcript の読み取り）（2.1.323）。組織で Claude Tag をオフにするときの確認ダイアログ、Claude Tag admin の Network events タブの Scope フィルターなどの管理画面の追加・修正が同版にある（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
+- 2.1.334 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）: Claude Tag の管理設定に、Slack チャンネルの Configure ページの GitHub リポジトリの読み取り専用一覧、先頭の Connected apps（Slack 接続の管理）、Slack ワークスペースとチャンネルのページの "Copy settings to…"（アクセスバンドルの共有）、Personal connectors を Claude's access の独立タブに移動、Owner と一部の管理者が組織のライブラリのプラグインと skill を検索して追加できる改善。修正は、cloud 環境の変数で設定した `MCP_TOOL_TIMEOUT` が Anthropic ホストのほとんどのセッションで無視される問題、spend limits ページの入力の問題（`62,50` が 6250 になる）、Stop が他の作業まで止める問題、Slack の応答の問題など。以前の Claude in Slack アプリの残りの応答を、Claude Tag に接続していないワークスペース（Pro と Max を含む）で削除し、多くの人には notice を表示（約 22 件）。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.334 の Claude Tag 管理設定の追加・修正を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-13 — 2.1.323: Claude Tag セッションが Compliance API に加わる（beta）。管理画面の追加・修正（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-10-23 — Claude Tag API をベータで提供開始（Enterprise 向け）（[[sources/platform-docs/2026-10-30-release-notes-2026-10-22-to-10-30]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」1 件を展開、出典の無かった 1 行に出典を付与、「現状」の as of を 2026-10-21 に更新。あわせて社内運用事例の記事（2026-10-13）へのリンクを追加（[[sources/engineering/2026-10-13-redesigning-source-control]]）
 - 2026-10-20〜10-21 — 2.1.304〜2.1.305: Enterprise Grid 共有時の沈黙、`!fork` の案内、管理画面の公開チャンネル検索、スレッド routine の投稿の修正（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）

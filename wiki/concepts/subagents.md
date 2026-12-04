@@ -1,7 +1,7 @@
 ---
 type: concept
 title: サブエージェント
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
   - sources/claude-blog/2026-08-14-maximizing-the-value-of-your-claude-code-sessions
   - sources/gh-changelog/2026-10-10-v2-1-290-to-2-1-296
@@ -16,6 +16,9 @@ sources:
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop
   - sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319
+  - sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # サブエージェント
@@ -38,6 +41,7 @@ sources:
 - 参考: サブエージェントとは別に、独立したセッションを複数並列に動かす「agent teams」の実験がある。16 エージェントが共有リポジトリで、ロックファイルによりタスクを分担した（2026-02-05 公開、Opus 4.6 の時点）（[[sources/engineering/2026-02-05-building-a-c-compiler-with-parallel-claudes]]）。詳細は [[concepts/long-running-agent-harness]]。
 - 参考: 役割を分けた planner、generator、evaluator の3エージェントで、数時間のアプリ開発を自律的に行わせた事例がある（Claude Agent SDK で構築、2026-03-24 公開、Opus 4.5〜4.6 の時点）。Claude Code のサブエージェント機能そのものの説明ではない（[[sources/engineering/2026-03-24-harness-design-long-running-apps]]）。
 - 実践例: 長期の研究で、各セッションが計算をバックグラウンドのサブエージェントに任せ、途中結果を markdown に残した。分類器のブロックを1つのエージェントだけに閉じ込めることも、サブエージェントに分けた理由に挙がっている（一人称の実践談で、docs では未確認）（[[sources/research/2026-10-01-claude-shaped-science]]）。
+- 参考: 1,000エージェント（lead 1、helper 999）が各自の sandbox で動き、共有 Postgres と Git で自律的に協調して Fermat の最終定理の形式化を再現した実験（Fable 5.2 早期版、記事の独自ハーネスで Claude Code の subagent 機能ではない）。lead が自分でタスク表を作り、helper が自らタスクを分割した。ブロックが lead なら実行終了、helper なら当該 helper のみ除外。詳細は [[concepts/multi-agent-teams]]（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）。
 
 **2.1.302 の CHANGELOG（2026-10-17）**
 
@@ -63,9 +67,21 @@ sources:
 - 畳む順序: eval を作る → 結合の強い専門家を統合 → サブエージェントを tool として呼ぶ（ユーザーとの会話は main が持つ。完全な引き継ぎはユーザーと直接話す必要があるときだけ）→ 1つずつ skills と MCP tools に変えて比較する。タスクごとの反転を見て、複数回実行する（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）。
 - Claude Code への当てはめ（推測）: skills への切り出しと、サブエージェントを残す条件の判断に参照できる。Claude Code 自体の docs の推奨ではない。
 - 2.1.317〜2.1.319: メインと異なるモデルのサブエージェント／チームメイトは、保存済み effort か既定を使う（2.1.317）。SendMessage は実行中のバックグラウンドエージェントへ、実行中コマンドを止めずバックグラウンドへ移して早く届ける（2.1.317）。バックグラウンドのサブエージェントは全プロバイダでシェルコマンドを3分後にバックグラウンドへ移す。"Switch models when a message is flagged" が "Ask each time" ならモデルを切り替えず停止（2.1.318）。`/tasks` に終了済みサブエージェントの "Earlier in this session" 行（2.1.319）。safeguards で止まったサブエージェント後の Claude への指示は「狭いプロンプトで再試行するか、ユーザーに伝える」（2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
+- 2.1.321〜2.1.328 の CHANGELOG（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）:
+  - モデル: `opusplan` や `haiku` のとき、独自モデルのサブエージェントが plan 用モデルへ移される問題と、ファイル読み取り・MCP 結果のサイズをメインのモデルで見積もる問題を修正（2.1.325）。モデル未指定のサブエージェントは再開時（`/model` 後も）起動時のモデルに留まる。ある model の最初のサブエージェントは、その設定を Anthropic から最大 1.5 秒（`claude -p` は10秒）待つ（2.1.327）。
+  - 進捗サマリ: `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES=1` でサマリとその要求を止められる（2.1.323。2.1.318 から利用可）。terminal の Anthropic API セッションでは既定の小型高速モデルが短いメモから書く（テレメトリオフでも）。Bedrock、Vertex AI、Foundry でも会話全体でなく短いメモから書く（2.1.327、2.1.328）。
+  - 待ち: `CLAUDE_CODE_FORK_SUBAGENT=0` のとき、`claude -p`、Agent SDK、desktop、VS Code のサブエージェントは既定で自分のサブエージェントを待つ。`claude -p` は背景のサブエージェントとそれが待つものを1つの10分の待ちに数える。長い連鎖には `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`（2.1.328）。
+  - 権限・隔離: 兄弟サブエージェントのメッセージで再開したサブエージェントは、セッションの権限設定に従う（2.1.327）。worktree に隔離されたサブエージェントは、共有ブランチを書き換えうる git コマンドの一部を拒否（2.1.326）。`subagentStatusLine` 設定は削除（2.1.323）。in-process teammates の同時起動の失敗（"Lock file is already being held"）が大幅に減った（2.1.328）。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - 2.1.330: `model` を設定した skill（`context: fork` 以外）はサブエージェント、fork、compaction、`/recap` をセッションのモデルに留める。サブエージェントのモデル fallback は引き継がれる（モデル未指定のエージェントとそれが起動する fork は fallback で動き、孫のエージェントは Bedrock リージョンを使う）。Claude apps gateway にサインインしたターミナルの進捗サマリは短いメモから書く。
+  - 2.1.335: Bedrock Mantle と Claude Platform on AWS のターミナルセッションの進捗サマリも短いメモから書く（トークン大幅減）。Claude Desktop の Code タブで、プロジェクトの settings の Haiku、Sonnet、Opus のサブエージェントモデルが効かない問題を修正。
+  - 2.1.336: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS`（無人の retry mode が、サブエージェントの待ちを一部の使用上限で打ち切る）。`git status` が非常に遅いフォルダで、サブエージェントと `/clear` が最初の要求の前に 30 秒待つ問題を修正（2.1.333 でも同種の待ちを 30 秒で打ち切る修正）。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.330〜2.1.336 のサブエージェント関連（skill の `model`、fallback、進捗サマリ、待ちの修正）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.321〜2.1.328: サブエージェントのモデル・進捗サマリ・待ち・権限の変更、`subagentStatusLine` の削除（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
+- 2026-11-09 — 1,000エージェントのチームの実験記事が公開された。製品の仕様変更ではない（[[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]]）
 - 2026-11-06 — 2.1.317〜2.1.319: effort の継承、SendMessage の届き方、3分後のバックグラウンド化ほか（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）
 - 2026-10-22 — サブエージェントをいつ main loop に畳むかの設計指針の記事が公開された。Claude Platform 向け（[[sources/claude-blog/2026-10-22-when-to-fold-subagents-into-main-agent-loop]]）
 - 2026-10-31 — 2.1.307〜2.1.316: fork subagent 同時起動時の自己認識の改善、`SubagentStop` hook の重複実行の修正、分離 worktree の早期削除の修正、`CLAUDE_CODE_SUBAGENT_EFFORT` 追加ほか（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）

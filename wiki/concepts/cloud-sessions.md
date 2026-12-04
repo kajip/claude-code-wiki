@@ -1,7 +1,7 @@
 ---
 type: concept
 title: cloud sessions（Claude Code in the cloud）
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
   - sources/docs/2026-10-16-routines-and-cloud-sessions
   - sources/claude-dev/2026-10-06-claude-code-in-the-cloud
@@ -13,6 +13,8 @@ sources:
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # cloud sessions
@@ -55,9 +57,17 @@ sources:
 - self-hosted runner の修正（2.1.305）: `TERM` 設定時に stdout だけ共有する起動スクリプトが失敗する問題（2.1.300 の回帰）、`GIT_CONFIG` で設定を読む git credential helper／askpass でリポジトリアクセスが失敗する問題（2.1.296 から）、背景に残る runner で spawn-runner フックがタイムアウト扱いになる問題（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - 2.1.307〜2.1.316 の変更: 管理画面で Cloud sessions と Remote Control を Enterprise のカスタムロールで制御（2.1.310）、routine の model picker に effort（2.1.312）、MCP サーバーが求めるフォームのカード・network secrets を Enterprise メンバーが管理（2.1.316）、スケジュールタスクが claude.ai のアカウントで有効なプラグインを読み込む・セットアップスクリプトがエラー終了しても起動する（2.1.314）。`/autocompact` が cloud session の再起動で既定窓に戻る問題を修正（2.1.307）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - 2.1.317〜2.1.319: No repository オプション（Anthropic-hosted 環境でリポジトリ無しで開始）、組み込み Chromium を `google-chrome`／`CHROME_PATH` で見つけられる（2.1.318）。MCP サーバーが求めるリンクのカード、network secret の上書き防止、新規 scheduled task が組織の既定環境を使う（2.1.317）。再起動後の承認済みシェルコマンドがセッション開始フォルダで動く問題などの修正（2.1.318）。worker 移動時、deny／ask ルールを全て保てないならセッション限定の allow ルールを落とすため再度尋ねられうる（2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
+- 2.1.321〜2.1.328（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）: Claude Code on the web、cloud のスケジュールタスク、Cowork の cloud sessions は `sandbox.failIfUnavailable` があっても起動する（ホストのコンテナにコマンドの sandbox が無い）（2.1.325）。新しい cloud セッションの MCP ツール説明の上限は 16,384 文字（2.1.325）。Anthropic ホストの cloud sessions は、リポジトリの flag と plugin 配信設定をより多く無視し、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` は最大でも `DISABLE_TELEMETRY` として働く（2.1.327）。クロスセッションメッセージ数の上限（プロンプト無し）は約20から 100,000 へ（2.1.323）。cloud と self-hosted runner の修正、self-hosted runner の新オプション（`--repository-folder`、`--hook-label`、`--metadata key=value`、`/metrics` の追加）は、各版に多数（2.1.327、2.1.328）。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）:
+  - 2.1.330: 定期的なスケジュールタスクと `/loop` は、セッションが動いている間 7 日でなく最大 30 日（終了時に通知。それ以前に作ったものは 7 日）。cloud と self-hosted runner のセッションで、リポジトリがセッションのものでないためプラグインのマーケットプレイスを取得できないときの notice。
+  - 2.1.329: 保存済みスケジュールタスクは、新しいサインイン済みセッションでは、前の版で保存したもののほとんどを再スケジュールが必要。
+  - 2.1.335: クラウドセッションが、リポジトリの `.claude/skills` のプラグインと mods をロードする（plugin の外へ `../` で出る hook は失敗し、shell コマンドをブロックしうる）。`/schedule` が組織の self-hosted 環境を一覧しない問題を修正。2.1.336: `/schedule` で新規に作る cloud の定期タスクが夏時間の開始・終了で 1 時間ずれる問題、非常に長い履歴のクラウドセッションが再開中に繰り返し再起動される問題を修正。
+  - 2.1.334: [Claude Code on the web] 項目が約 55 件（Changes pane、Outputs、スケジュールタスクの GitHub trigger の編集ほか）。個別は未精査。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.329〜2.1.336 のクラウドセッション関連（スケジュールタスク 30 日、リポジトリの plugins と mods のロード、夏時間の修正）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.323〜2.1.328: cloud sessions の sandbox、MCP 説明上限、flag 無視の拡大、self-hosted runner の追加ほか（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-06 — 2.1.317〜2.1.319: No repository、リンクカード、worker 移動時のルール扱いほか（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）
 - 2026-10-31 — 2.1.307〜2.1.316: 上記の変更と、Changes ペイン、setup script エディタ、self-hosted runner の修正多数（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」14 件を直前の出典のリンクに展開、「現状」の as of を 2026-10-21 に更新。内容の変更なし

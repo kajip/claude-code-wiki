@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Claude Managed Agents
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/platform-docs/2026-10-09-release-notes-2026-09-10-to-10-09
   - sources/claude-dev/2026-10-08-building-effective-agent-automations
@@ -10,6 +10,7 @@ sources:
   - sources/platform-docs/2026-10-20-release-notes-2026-10-14-to-10-20
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
+  - sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03
 ---
 
 # Claude Managed Agents
@@ -24,7 +25,7 @@ Anthropic の基盤で、サーバー側で動くエージェントを作る仕�
 - 認証情報は sandbox から到達できない vault などに置く。MCP 呼び出しは専用プロキシ経由で行い、harness は資格情報を扱わない（[[sources/engineering/2026-04-08-scaling-managed-agents]]）。
 - コンテナを必要時だけ起動する構成で、公開時点の p50 TTFT は約 60%、p95 は 90% 超短縮（[[sources/engineering/2026-04-08-scaling-managed-agents]]）。この値は公開時点のもので、現在の値は未確認。
 
-## 現状（as of 2026-11-02）
+## 現状（as of 2026-12-04）
 
 - **ベータ**（[[sources/claude-dev/2026-10-08-building-effective-agent-automations]]）。
 - 資源は `ant apply <file>` で作る。手動で動かすには `ant beta:deployments run --deployment-id <id>`（[[sources/claude-dev/2026-10-08-building-effective-agent-automations]]）。
@@ -38,9 +39,15 @@ Anthropic の基盤で、サーバー側で動くエージェントを作る仕�
 - OpenTelemetry export（**ベータ**）で、Managed Agents のセッションを自前の観測基盤でトレースできる（10-14）（[[sources/platform-docs/2026-10-20-release-notes-2026-10-14-to-10-20]]）。
 - `/claude-api managed-agents-secure`（2.1.304）で、agent の設定を Anthropic 公開のセキュリティガイドと比較できる（変更はしない）（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）。
 - `/claude-api` スキルは Managed Agents の subagent チームを `multiagent_20261001`（dynamic workflows 既定オン）で作る。以前は `coordinator`（2.1.309）。workflow run を改善するために agent を変える前に、その run の workflow を読むか尋ねる（2.1.314）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
+- self-hosted Claude Managed Agents（11-12）: サービス全体（agents、sessions、履歴）を自社インフラで運用できる。モデルのリクエストは選択した provider（既定は Anthropic）へ。アクセスは Anthropic の担当チームへ依頼（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- **Amazon Bedrock でベータ**（12-01）: AWS が運用して課金し、AWS IAM でアクセスを制御する（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- Dreams（研究プレビュー）が Fable 5.2 に対応（11-09）（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- Terraform provider（**ベータ**、12-03）で agents、environments、vaults、skills を管理できる。Bedrock 上では agents、memory stores、memories（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
+- Opus 4.8 で `speed: "fast"` を設定した agent は、11-30 の fast mode 削除後は `speed` を除いて更新する必要がある（新しい agent version ができる）（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）。
 
 ## 変更履歴
 
+- 2026-12-03 — Terraform provider（ベータ）。12-01 Bedrock でベータ。11-12 self-hosted を提供。11-09 Dreams が Fable 5.2 に対応（[[sources/platform-docs/2026-12-03-release-notes-2026-11-09-to-12-03]]）
 - 2026-10-23 — 2.1.309: `/claude-api` が Managed Agents の subagent チームを `coordinator` から `multiagent_20261001` に切り替え（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」5 件を直前の出典のリンクに展開。内容の変更なし
 - 2026-10-20 — 2.1.304: `/claude-api managed-agents-secure` を追加（[[sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305]]）

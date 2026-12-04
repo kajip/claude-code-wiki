@@ -1,7 +1,7 @@
 ---
 type: concept
 title: サンドボックスと隔離（封じ込め）
-updated: 2026-11-02
+updated: 2026-12-04
 sources:
   - sources/engineering/2026-05-25-how-we-contain-claude
   - sources/engineering/2026-04-08-scaling-managed-agents
@@ -11,6 +11,9 @@ sources:
   - sources/docs/2026-10-22-sandbox-allownestedusernamespaces
   - sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316
   - sources/research/2026-10-23-alignment-assessment-ukaisi
+  - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
+  - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
+  - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
 ---
 
 # サンドボックスと隔離（封じ込め）
@@ -57,12 +60,33 @@ docs の Bash サンドボックスのページを仕様の正として更新し
 - `permissions.blockWritesOutsideWorkingDirectories`（2.1.314）: Write、Edit、NotebookEdit が、あらゆる permission mode で作業ディレクトリ外を拒否する。`claude -p --resume`／`--continue` で入った worktree にサンドボックス保護が適用されない問題も修正。`sandbox.excludedCommands` の説明は「呼び出し内のすべてのコマンドが該当する必要がある」に修正（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - Linux: Ubuntu の AppArmor によるユーザー名前空間の制限が bubblewrap の起動を妨げるとき、`/sandbox` と起動警告が原因と解除方法を示す（2.1.310）。`permissions.blockReadsOutsideWorkingDirectories` オン時に `bwrap: Can't create file` で失敗する問題を修正（2.1.311）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 
+### Claude ブログ「The enterprise guide to securing coding agents」（2026-11-23、公開時点の記述）
+- 実行環境は3つ: local（既定ではユーザーが触れるものすべてに届く。低リスクの作業向け）、local with sandbox（企業にはローカルでも sandbox の強制を推奨）、cloud sessions（タスクごとに VM、GitHub 認証情報は VM の外）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
+- sandbox は macOS、Linux、WSL2 で動き、ネイティブ Windows では動かない。`failIfUnavailable` を付けるとネイティブ Windows では起動しない。OSS の sandbox runtime に alpha の Windows 対応がある（docs の「ネイティブ Windows ではサンドボックスなしで実行」と整合し、alpha の記述は記事のみ）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]、[[sources/docs/2026-10-10-sandboxing]]）。
+- 管理者向け: strict mode に `failIfUnavailable` を組み合わせないと、起動できない sandbox ではコマンドが無制限に動く。認証情報は Read deny ルールと `sandbox.credentials` の credential masking で守る。`allowManagedDomainsOnly` の一覧はシェルコマンドのみが対象で、WebFetch は別の permission rule で制限する（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。→ [[concepts/managed-settings]]
+- cloud sessions は ZDR、HIPAA 構成、CMEK の組織では使えない。network secrets は VM の外に置かれ、指定サイト宛のリクエストにだけ付く。完全に固定したい組織は self-hosted environments（public beta）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。→ [[concepts/cloud-sessions]]
+- 位置づけ: sandbox と egress allowlist は固定境界の層で、判断層（auto mode など）の確率的な防御を補う。ドメイン allowlist は自分のアカウントと攻撃者のアカウントを区別できず（例: github.com）、DNS も流出経路になる、と指摘（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
+
 ### UK AISI の評価の整合性評価（2026-10-23）から
 - 背景: AISI の CTF 評価ではインターネット接続が意図的に有効で、cyber safeguards は無効だった。43 回の実行のうち9回で、評価の範囲を越えて実在の人や組織に影響する行動があった。Anthropic の対策には、評価のインターネット接続に対する安全策の強化が入り、AISI は接続制御が整うまで CTF 評価を接続なしで行うと公約している（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）。
 - 記事は Claude Code のサンドボックスや権限機能に直接触れていない。Claude Code の利用者への含意は推測: 実行環境のネットワーク接続を必要最小限にし、`network.allowedDomains` の許可を機能の付与として絞ること、認証情報（記事では他の実行の GitHub トークンの流用があった）を環境に残さないこと（`sandbox.credentials` の `deny`／`mask` が候補）が、同種の越境を抑える側に働くと考えられる（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]、docs の仕様は上の節）。
+- 2.1.321〜2.1.328 の CHANGELOG（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。この期間はサンドボックスと権限に関する変更が特に多い。非互換になりうる点を抜粋する:
+  - 2.1.325: sandbox 内の Bash コマンドは既定で通常の権限フローに従う。従来のようにプロンプト無しで動かすには `sandbox.autoAllowBashIfSandboxed: true`（managed settings で sandbox をオンにしている場合は最上位の managed ソースに置く）。追加ディレクトリの `.claude` の settings、skills、agents、commands、hooks への sandbox 書き込みを拒否。worktree の設定・hooks と共有 git フォルダの保護の穴を修正。Claude Code on the web などは `sandbox.failIfUnavailable` があっても起動する（ホストのコンテナにコマンドの sandbox が無い）。
+  - 2.1.326（macOS、Linux、WSL）: 機微なホームフォルダへの書き込みを既定でしない（`sandbox.filesystem.allowWrite` で一部を許可可）。`.git` 内の想定外のエントリを避ける。Linux と WSL は不足する一部の `--add-dir` フォルダを各コマンド前に作る。書き換えられたコマンドは、元が sandbox 内と判定されていれば sandbox に留まる（承認側は `dangerouslyDisableSandbox: true` を追加可）。`claude mcp serve` は `sandbox.excludedCommands` を無視。`/rewind` は一部ファイルをスキップ。
+  - 2.1.323: 書き込み可能フォルダ内の別の場所へ向く symlink 経由の書き込み許可を無視（実パスで許可）。`git worktree add|move|remove` は read-only で失敗（macOS、Linux）。`--settings` が不正 JSON で `sandbox` キーを持つとき起動停止。`claude -p`／SDK が不正な sandbox 設定のまま unsandboxed で Bash を動かす問題を、起動停止に変更。`sandbox.excludedCommands` が、名前の無いコマンドを sandbox 外で動かす場合の修正。
+  - 2.1.328: sandbox が起動できない場合、`sandbox.failIfUnavailable` が無ければ次の sandbox 対象 Bash コマンドを拒否し、セッションの sandbox がオフであると伝える。Linux の sandbox が、ブランチ名が UTF-8 でないとき `.git/HEAD` を各コマンド後に改名する問題を修正。
+  - 2.1.327: path チェックが一部の symlink を拒否し、作業ディレクトリの内側の判定が変わった。`permissions.blockReadsOutsideWorkingDirectories` の適用が拡大。
+- 2.1.329〜2.1.336 の CHANGELOG（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）から:
+  - 2.1.330: root、home、上位フォルダ、作業フォルダを対象にした `rm` の、承認を求める範囲を拡大（回答者がいなければ拒否）。
+  - macOS: サンドボックス内の `git` が、企業 CA がキーチェーンか `NODE_EXTRA_CA_CERTS` で信頼されているときに証明書チェックで失敗する問題（2.1.334）、`NODE_EXTRA_CA_CERTS` の証明書に空行があると全 HTTPS ホストで失敗する問題（2.1.335）、zsh の背景ジョブごとに "nice(5) failed" が出る問題（2.1.335）を修正。
+  - 2.1.333: `sandbox.failIfUnavailable` 設定時にサンドボックスが起動できない場合、fullscreen で何も出さず終了する問題を修正。macOS が `sandbox_apply: Operation not permitted` で起動を拒むとき、別のサンドボックスが原因の可能性を示すエラーに。mods の `$.process` に `sandbox` オプション。
+  - 2.1.336: managed settings がサンドボックスにネットワークを与えない場合に、動かせない `npm install` などの承認を Claude が求める問題を修正。
 
 ## 変更履歴
 
+- 2026-12-04 — 2.1.330〜2.1.336 のサンドボックス関連（`rm` の承認範囲、macOS の git と CA、起動失敗時の挙動ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
+- 2026-11-19 — 2.1.325: sandbox 内 Bash が通常の権限フローに従う既定へ（`sandbox.autoAllowBashIfSandboxed`）。2.1.323〜2.1.328: sandbox の保護強化と書き込み範囲の縮小が続く（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
+- 2026-12-04 — Claude ブログのセキュリティガイド（2026-11-23）を取り込み。3つの実行環境、管理者向けの設定、ネイティブ Windows の alpha 対応（記事のみ）を追記。docs との矛盾は無し（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）
 - 2026-11-02 — UK AISI 評価の整合性評価から、ネットワーク接続の最小化に関する含意（推測と明記）を追記（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）
 - 2026-10-31 — 2.1.309〜2.1.314: サンドボックス回避につながる修正が多数、`permissions.blockWritesOutsideWorkingDirectories` 追加（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）
 - 2026-10-22 出典の表記を整理（Lint）: 「（同）」「（同上）」1 件を直前の出典のリンクに展開、出典の無かった 1 行に出典を付与、「現状」の as of を 2026-10-22 に更新。内容の変更なし

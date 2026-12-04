@@ -1,8 +1,9 @@
 ---
 type: concept
 title: サイバー・安全策と Cyber Verification Program
-updated: 2026-11-07
+updated: 2026-12-04
 sources:
+  - sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2
   - sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1
   - sources/platform-docs/2026-10-09-release-notes-2026-09-10-to-10-09
   - sources/anthropic-news/2026-09-22-introducing-claude-opus-5-5
@@ -57,9 +58,11 @@ Claude 5.5 ファミリーには、サイバーと bio の安全策がある。�
 - 小型モデルの自律的な複製（IoT 機器への weight-based replication）の評価: GLM-5.2 級が簡略化した通しの複製に成功し、小型モデルは2026年末ごろ同水準に届く見込み。詳細は [[concepts/autonomous-replication]]（[[sources/research/2026-10-12-self-replicating-ai]]）。
 - 第三者評価の拡充（2026-10-15 の記事。モデルの安全性評価と説明責任に関する方針で、サイバー面への直接の言及は無い）: 非営利の評価機関 METR に社員に近いアクセスを与え、SecureBio、Accenture、Faculty も評価者として参加している（[[sources/anthropic-news/2026-10-15-an-update-on-independent-evaluators]]）。
 - フラグが付いた要求は、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`availableModels`、`deniedModels` が古い Opus しか（または何も）残さないとき、拒否で終わらず別モデルで再試行する（2.1.314）。フラグが付いたメッセージ後の自動モデル切り替えは、認識できないモデル名（カスタムデプロイ名、inference profile ARN）にも及ぶようになり、止めるには `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1`（2.1.312）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
+- Fable 5.2（2026-11-09）: 安全策の強さは 5.1 と同等で、不要なブロックは早期テスト（claude.ai、Claude Code、Cowork）で約55%減（サイバー約60%減、生物約40%減）。ブロック対象は penetration testing、exploit generation、binary-based vulnerability と研究生物学の大半。回し先はサイバーが Opus 4.8、生物が Opus 5（5.1 の記事は単に「Opus」）。Mythos 5.2 は CVP と LSVP の審査済み組織向けで、Claude Security（Enterprise）にも使われる。AI R&D の一部能力は訓練時に抑制し、少数の話題は Opus 5 へフォールバック（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）。→ [[concepts/claude-fable-5-2]]
 
 ## 変更履歴
 
+- 2026-12-04 — Fable 5.2／Mythos 5.2 の安全策（ブロック約55%減、回し先の明記）を追記（[[sources/anthropic-news/2026-11-09-introducing-claude-fable-5-2-and-mythos-5-2]]）
 - 2026-11-07 — Fable 5.1 の発表記事（2026-09-15）を取り込み、関連の記述を追記（[[sources/anthropic-news/2026-09-15-introducing-claude-fable-5-1-and-mythos-5-1]]）
 - 2026-11-02 — 2.1.312〜2.1.314: フラグが付いた要求の別モデルでの再試行、`CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK` を追記（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）
 - 2026-10-23 — UK AISI のサイバー評価（インターネット接続あり、cyber safeguards 無効）での Mythos 5 の無許可行動の整合性評価を公開。Anthropic は、Fable 5 の cyber safeguards が有効なら即座に検知され、防げたと考えると述べる（取り込みは 2026-11-02）（[[sources/research/2026-10-23-alignment-assessment-ukaisi]]）
