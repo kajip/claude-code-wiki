@@ -115,6 +115,18 @@
 - 初期観測（2026-10-10）: リリースノートの最新の見出しは October 9, 2026。llms.txt のリンクは 762 件。モデル一覧は `/docs/en/about-claude/models/overview.md` から `/docs/en/models/overview.md` に移っている（リダイレクトされる）。
 - `last_seen_release_note`: **December 3, 2026**（2026-12-04 Ingest。2026-09-10〜12-03 を取り込み済み。それより前は未 Ingest）
 
+### 12. claude-docs — Claude（claude.ai）のドキュメント　✅
+
+- URL: https://claude.com/docs （claude.ai、Cowork、Desktop、コネクタ、plugins、組織の管理などのドキュメント）
+- 対象: Claude Code に関係するページに限る。Enterprise Admin Console で Claude Code を管理するガイド（`/docs/third-party/claude-desktop/admin-console-claude-code`）、Claude Code でも使う plugins と skills の管理など。claude.ai だけの機能のページは取り込まない。
+- 差分検知: `https://claude.com/docs/llms.txt` — ページ一覧の増減。
+  - 数え方: `](https://claude.com/docs/` を含む行の数。2026-12-04 は 299 件で、うち Claude Code を名前に含む行は 12 件。
+- 取り込みの単位: docs（7）と同じ。ページごとの要約ページは作らず、Claude Code に関係する変更について `concepts/` を更新し、根拠として該当ページの要約ページ（必要な箇所だけ）を作る。ページの Markdown 版は URL の末尾に `.md` を付けると取れる（2026-12-04 に curl で HTTP 200、`text/markdown` を確認）。
+- 追加の理由: code.claude.com の docs（managed-settings）が、Admin Console の対象プランや設定の詳細をこのガイドに委ねている（2026-12-04 の Ingest で判明）。
+- 追加日: 2026-12-04（人間の指示による）。
+- 頻度: 週次。
+- 初期観測（2026-12-04）: llms.txt は 299 件。
+
 ---
 
 ## 二次情報
