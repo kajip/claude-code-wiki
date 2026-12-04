@@ -1,6 +1,6 @@
 # Index
 
-最終更新: 2026-12-04（要約 107・概念 43）
+最終更新: 2026-12-04（要約 108・概念 43）
 
 ## 状態
 
@@ -136,6 +136,9 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/pricing/2026-10-22-pricing]] — Claude API の価格（現行の全行）。Opus 5.5 の fast mode が研究プレビューから外れ、fast mode の料金は全コンテキストに掛かる（日付なし、取得 2026-10-22）
 - [[sources/pricing/2026-10-10-pricing]] — Claude API の価格表。キャッシュの倍率、fast mode、Batch（公開日不明。取得 2026-10-10）
 
+### claude-docs
+- [[sources/claude-docs/2026-12-04-admin-console-claude-code]] — Enterprise Admin Console で Claude Code（ターミナル／VS Code）を管理するガイド。サインイン後にコンソール設定を managed settings として適用し、優先順位は 開発者設定 < コンソール < 端末の managed settings。`allowedAdminConsoleOrgUUIDs`、必須化のキー、JSON の制限、hooks、サインイン期限（公開日不明、取得 2026-12-04）
+
 ## 概念ページ（concepts）
 
 形式: `- [[concepts/<slug>]] — 1行要約（出典数）`
@@ -146,7 +149,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[concepts/agent-verification]] — エージェントによる検証（verification。テスト3種、verify skill、検証ゲート、検証器の評価）（出典 4）
 - [[concepts/autonomous-replication]] — 自律的な複製（ARA）と AI ワーム（出典 2）
 - [[concepts/claude-api-skill]] — claude-api スキル（出典 12）
-- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 9）
+- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 10）
 - [[concepts/claude-code-quality-incidents]] — Claude Code の品質低下の報告と原因（2026年3〜4月）（出典 1）
 - [[concepts/claude-fable-5-1]] — Fable 5.1 と Mythos 5.1（価格、effort の既定、安全策、アクセス）（出典 11）
 - [[concepts/claude-fable-5-2]] — Fable 5.2 と Mythos 5.2（価格、速度、effort の既定、安全策、アクセス、Opus 5.5 との使い分け）（出典 8）
@@ -163,13 +166,13 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[concepts/cyber-safeguards]] — サイバー・安全策と Cyber Verification Program（出典 23）
 - [[concepts/distillation-defenses]] — 蒸留攻撃への対策（preserved thinking、推論抽出の遮断）（出典 9）
 - [[concepts/effort]] — effort（思考量の設定）（出典 14）
-- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 4）
+- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 5）
 - [[concepts/enterprise-frontier-safeguards]] — Enterprise Frontier Safeguards（EFS。顧客管理ストレージ、CMEK、自動レビューの opt-in。Claude Code も対応先）（出典 5）
 - [[concepts/fast-mode]] — fast mode（出典 21）
 - [[concepts/hooks]] — hooks（設定のフック）（出典 15）
 - [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 7）
 - [[concepts/managed-agents]] — Claude Managed Agents（出典 9）
-- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 8）
+- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 9）
 - [[concepts/mcp]] — MCP（Model Context Protocol）（出典 14）
 - [[concepts/mods]] — mods（Claude Code mods）（出典 11）
 - [[concepts/model-selection]] — モデル選択（Fable・Opus・Sonnet・Haiku の使い分け）と effort の順序（出典 3）

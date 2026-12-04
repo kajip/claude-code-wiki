@@ -12,6 +12,7 @@ sources:
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
   - sources/docs/2026-12-04-server-managed-settings
   - sources/docs/2026-12-04-auto-mode-classifier-billing
+  - sources/claude-docs/2026-12-04-admin-console-claude-code
 ---
 
 # Claude apps gateway
@@ -51,6 +52,13 @@ sources:
 - `forceLoginGatewayUrl`、`gatewayInternalNetworks`、`forceLoginMethod: "gateway"` は server-managed settings からは読まれず、MDM／ファイルから読む（[[sources/docs/2026-12-04-server-managed-settings]]）。
 - IdP グループ別に managed settings を配るという記述は、このページには無い。グループ別の設定（Enterprise のみ）は claude.ai の admin console の機能で、SCIM で同期したグループかカスタムグループを使う（[[sources/docs/2026-12-04-server-managed-settings]]）。
 
+## Admin Console のガイド（claude.com docs、2026-12-04 取得）
+
+- Admin Console の **Connection** ページがゲートウェイを指す場合、Claude Code は `claude auth login` で組織にサインインした後、そのゲートウェイへリクエストを送る。ゲートウェイに独自のサインインがあれば、`/login` で2回目のサインインをする。IdP 経由の場合、VS Code では `claude auth login --organization-gateway` を使う（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+- サインインのフローが `broker` のとき、ターミナルからゲートウェイを使うには Entra broker のガイドで browser sign-in を許可する必要がある。それ以外の IdP 経由では、Claude Desktop 用に登録済みの SSO アプリへ、ターミナル用のリダイレクト URI（`http://127.0.0.1/gateway-sign-in/callback`、ポートも照合する場合は `:53180` 付き。**Redirect port** に合わせる）を追加する。未登録だと `You are not signed in to your organization's gateway` で拒否される（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+- **Gateway-managed Claude Code** が **Interactive sign-in** で IdP なしの場合、`/login` 後はゲートウェイ側の設定が適用され、コンソールの JSON の `hooks` と `statusLine` は適用されない（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+- Claude apps gateway の製品としての挙動と、Admin Console 経由の接続の関係（同一のゲートウェイを指すのか）は、このガイドからは分からない。reference ページ（Credentials and gateways）が詳細を持つが未取得。
+
 ## auto mode のサーバー審査を gateway で通す要件（docs、2026-12-04 取得）
 
 - サーバー側審査がオンの場所では、サーバーがセッション自身のモデルリクエストの一部として審査し、分類器の課金はされない。LLM gateway／proxy が間にあると、サーバー審査が届かず Claude Code が自前の分類器リクエストを送り、通知「this session isn't eligible」が出る。その分はアカウントのトークン使用量に数えられる。Pro、Max、Ultra、Team では通知は出ないとされ、主因は gateway／proxy（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
@@ -61,6 +69,7 @@ sources:
 
 ## 変更履歴
 
+- 2026-12-04 — claude.com の Admin Console ガイドから、ゲートウェイ接続のサインイン手順、リダイレクト URI、`broker` フローの扱いを追記（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）
 - 2026-12-04 — Lint 修正: auto mode のサーバー審査を通すための gateway の要件（`anthropic-beta`／`safeguards` と `safeguard_results` の素通し）を追記し、as-of を更新（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）
 - 2026-12-04 — docs の server-managed settings から、gateway 経由の配信と起動時の失敗の扱いを追記（[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — 2.1.329〜2.1.336 のゲートウェイの変更（`oidc.groups_jsonpath`、`--check config`、`spend_limit_reached` ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
@@ -77,3 +86,4 @@ sources:
 
 - ゲートウェイの全体像を説明する一次情報（docs の claude-apps-gateway ページ）はまだ取り込んでいない。週次の docs Check で補う。
 - 未解決: gateway が IdP グループ別に managed settings を配る点は、CHANGELOG の `managed.policies[]` と upstream の `groups` から推測されるが、server-managed-settings の docs には記述が無く未確認（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- 未解決: Admin Console の **Connection** ページで指すゲートウェイと、自己ホストの Claude apps gateway の関係。ガイドは「provider or gateway」と書くだけで、製品名を挙げない（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。

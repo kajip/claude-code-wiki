@@ -11,6 +11,7 @@ sources:
   - sources/docs/2026-12-04-server-managed-settings
   - sources/docs/2026-12-04-code-mode
   - sources/docs/2026-12-04-permission-modes
+  - sources/claude-docs/2026-12-04-admin-console-claude-code
 ---
 
 # managed settings（管理者による設定の配布と固定）
@@ -44,6 +45,14 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 - `managed-mcp.json` は server-managed では配れない。OS 限定キー（policyHelper、wslInheritsWindowsSettings）も無効（[[sources/docs/2026-12-04-server-managed-settings]]）。
 - 取得されない場合: Console API キー、`apiKeyHelper` のキー、WIF、シェルの `CLAUDE_CODE_USE_*`／既定以外の `ANTHROPIC_BASE_URL`。Cowork も取得しない（[[sources/docs/2026-12-04-server-managed-settings]]）。
 
+### claude.com docs（Enterprise Admin Console で Claude Code を管理、2026-12-04 取得）
+
+- コンソール設定（Desktop 3P）は managed settings の第4の配布経路ではなく、サインイン後に Claude Code が managed settings として適用する別の源。優先順位は、開発者の設定ファイル < コンソール設定 < 端末の managed settings（`managed-settings.json`、MDM、registry policy）。端末に Claude Code の managed settings が1つでもあればコンソールは完全に無視される（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+- `/status` の `Setting sources` では、コンソール設定は `Enterprise managed settings (remote)` と表示される（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。docs の Deploy managed settings の `remote` と同じ名前で、claude.ai の server-managed settings との区別は `/status` からは付かない（推測。照合は未実施）。
+- `allowedAdminConsoleOrgUUIDs`（2.1.336 以降）: 端末側の managed settings に組織 ID の配列を書く。Anthropic API キーが要る端末で `forceLoginOrgUUID` の代わりに使う。`forceLoginOrgUUID` が設定されていると無視され、`forceLoginMethod` は削除が必要。`parentSettingsBehavior` は、Claude Desktop も同じプロバイダーで動く端末では `"merge"` にする（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+- コンソールの JSON（Claude Code ページ）で無視されるキー: `strictKnownMarketplaces`、`allowManagedPermissionRulesOnly`、`sandbox.filesystem.allowManagedReadPathsOnly`、`autoMode`。置き場が無く端末側が要るもの: `requiredMinimumVersion`、`cleanupPeriodDays`、`allowedProviders`、managed `CLAUDE.md`（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+- `enforceAnthropicSignIn` と `requiredMinimumVersion` は、Claude Desktop を同じプロバイダーで動かす端末では、Desktop のセッションも止めるため置かない。その端末では `forceLoginOrgUUID` と `"parentSettingsBehavior": "merge"` を使う（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。
+
 ### 記事・CHANGELOG
 
 - 配布経路は3つ: Claude 管理コンソールの server-managed settings、MDM／OS レベルのポリシー、managed settings ファイル。Anthropic-hosted の cloud sessions に届くのは server-managed のみ（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
@@ -71,6 +80,7 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 
 ## 変更履歴
 
+- 2026-12-04 — claude.com の Admin Console ガイドを取り込み、コンソール設定と端末の managed settings の優先関係、`allowedAdminConsoleOrgUUIDs` の仕様、コンソールの JSON が無視するキーを追記。`allowedAdminConsoleOrgUUIDs` が docs 未記載だった点を解決（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）
 - 2026-12-04 — Lint 修正: ログインキーを「remote を読まない例外」と明記（server-managed docs と一致）、出典の無い「関連:」行を節の外へ移動、Code Mode のオフ化（`env` の `0`、オンにはできない）と HIPAA 構成の `permissions.disableAutoMode`／`disableBypassPermissionsMode` を追記（[[sources/docs/2026-12-04-code-mode]]、[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — docs の Configure server-managed settings を取り込み、対象プラン、ロール、グループ別設定（Enterprise のみ）、取得とキャッシュ、gateway 用ログインキーの扱いを追記。未解決だった対象プランの項目を解決（[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — docs の Deploy managed settings と settings reference の抜粋を取り込み、配布経路・結合・`/status`・キー名を docs で確認（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）
@@ -86,3 +96,5 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 - 未解決: baseline／locked は記事の用語で docs に無い。docs に合わせた対応づけ（ロック＝`allowManaged*Only` など）は推測。
 - 解決済み（2026-12-04）: server-managed settings の対象プランは Teams／Enterprise、グループ別の設定は Enterprise のみ（[[sources/docs/2026-12-04-server-managed-settings]]）。
 - 未解決: Claude apps gateway が IdP グループ別に managed settings を配るかは、server-managed-settings のページに記述が無い。gateway の CHANGELOG 要約には `managed.policies[]` や upstream の `groups` があるが、同一機能かは確認できていない。
+- 解決済み（2026-12-04）: `allowedAdminConsoleOrgUUIDs` は code.claude.com の docs には見つからないが、claude.com の Admin Console ガイドに仕様がある（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]）。code.claude.com の settings reference（取り込んだ抜粋）には無いまま。
+- 未解決: Admin Console のコンソール設定と server-managed settings（claude.ai）が同じ組織で併用されたときの優先関係。Admin Console のガイドは claude.ai 側の server-managed settings に触れない（[[sources/claude-docs/2026-12-04-admin-console-claude-code]]、[[sources/docs/2026-12-04-server-managed-settings]]）。

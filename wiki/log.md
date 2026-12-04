@@ -586,3 +586,9 @@
 - claude-opus-5-5、claude-sonnet-5-5、claude-haiku-5-5、effort、prompt-caching、model-selection に which-model 記事の要点と出典を追加（記事の記述で docs 未確認と明記）。subagents（Code Mode の `REPL`、分類器の 3 か所の検査）、multi-agent-teams（Code Mode との併用）、cloud-sessions（ZDR・HIPAA・CMEK の組織の制限ほか）に追記。
 - as-of を 2026-12-04 に更新: claude-on-google-cloud、cloud-sessions、prompt-caching、subagents、effort、mods、claude-api-skill、claude-tag、context-engineering、unintended-model-actions。
 - 推測を含む: Haiku の `model: haiku` が提供先で変わる点、Google managed の請求元。
+
+## [2026-12-04] ingest | Admin Console で Claude Code を管理するガイド（claude-docs）
+- claude-docs/2026-12-04-admin-console-claude-code を作成（review: pending。情報源 12 の最初の取り込み）。更新: enterprise-admin-console、managed-settings、claude-apps-gateway。
+- 解決: 優先順位は 開発者設定 < コンソール設定 < 端末の managed settings（端末に managed settings が1つでもあればコンソールは無視）。サインインの必須化は端末側の `forceLoginOrgUUID`／`enforceAnthropicSignIn`／`requiredMinimumVersion` のみ。`allowedAdminConsoleOrgUUIDs` は API キーが要る端末向けで、`forceLoginOrgUUID` があると無視。コンソールの JSON は固定の設定リストのみで、コマンドを実行できるのは `hooks` と `statusLine` だけ。
+- 食い違い（軽微）: CHANGELOG はサインインの追加を 2.1.330、docs は 2.1.336 以降を要件とする。docs を現状とした。
+- 未解決: 対象プランと提供段階（記載なし）、server-managed settings との優先関係。候補: reference ページ（admin-console-claude-code-reference）。
