@@ -25,6 +25,7 @@ sources:
   - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-auto-mode-classifier-billing
 ---
 
 # auto mode
@@ -84,6 +85,13 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
 - plan モード: auto mode が使え `useAutoModeDuringPlan`（既定オン）なら、分類器が critical-path 削除以外のシェルコマンドを審査する。「Yes, and use auto mode」で計画を承認すると auto で開始（[[sources/docs/2026-12-04-permission-modes]]）。
 - `/auto-mode-setup` の対象は Pro、Max、Ultra、Team、Enterprise、Console API key（Enterprise と Console API key は v2.1.283 以降）。拒否の一覧タブの名称は **Recently blocked**。サーバー側分類器が広い政策名（`[Destructive or Unwanted Actions]` など 5 種）で拒否することがある（[[sources/docs/2026-12-04-auto-mode-config]]）。
 - サンドボックスとの関係の追加分: サーバー審査のセッションでは、サンドボックス化コマンドも審査を待ち、フラグが立てばブロックされる。`classifyAllShell` は plan モードの分類器審査中にも効く（[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-auto-mode-config]]）。→ [[concepts/sandboxing]]
+
+**分類器リクエストの課金（docs の専用ページ、取得 2026-12-04）**
+
+- サーバー側審査がオンの場所では、サーバーがセッション自身のモデルリクエストの一部として審査し、課金されない。審査がセッションに届かないとき、Claude Code は自前の分類器リクエストを送り、それは利用者のアカウントでトークン使用量に数えられる（"We're changing auto mode to no longer charge ... this session isn't eligible" の通知が出る）（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- Pro、Max、Ultra、Team では通知は出ない。原因は gateway／proxy（ヘッダ・フィールドの除去や応答の書き換え）か、プラットフォーム・リージョン・認証情報へのサーバー審査の未展開（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- 通知は最初の審査対象アクションを保留する。Enter で自前分類器のまま続行（従来どおり課金）、Esc／Ctrl+C でそのアクションを実行せずターンを止める。非対話（`-p`、`stream-json`）は待たず auto mode のまま続く（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
+- 対処: gateway が `anthropic-beta` ヘッダと `safeguards` フィールド、応答の `safeguard_results` を素通しにする。または `CLAUDE_CODE_AUTO_MODE_SERVER=0`（一時的な設定で将来削除されうる。直結は v2.1.281 以降）。`/status` の `Auto mode server` で状態を確認（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）。
 
 **Claude ブログ（2026-08-07）の記述（公開時点・Anthropic 側の主張）**
 
@@ -160,6 +168,7 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
 
 ## 変更履歴
 
+- 2026-12-04 — docs の課金ページ（auto-mode-classifier-billing）を取り込み。自前分類器の課金先、通知の挙動、gateway の要件、`CLAUDE_CODE_AUTO_MODE_SERVER=0` を追記。ブログの課金停止の未解決を解決済みに、2.1.319 とフォールバックの関係を部分的に整理（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）
 - 2026-12-04 — docs（Permission modes と Configure auto mode）を再取得。HIPAA の既定を docs で確認（v2.1.326 以降 auto。解決済み）。サードパーティ対応モデルと 2.1.319 の関係は docs の記述が変わらず、未解決のまま。plan モードの `useAutoModeDuringPlan`、`/auto-mode-setup` の対象プラン、Recently blocked などを追記（[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-auto-mode-config]]）
 - 2026-12-04 — 2.1.329〜2.1.336 の auto mode の変更（第三者クラウドでの既定開始、git status の頻度、審査範囲の拡大）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.328: Bedrock、Agent Platform、Foundry、Claude apps gateway の Opus 4.6／Sonnet 4.6 に auto mode。2.1.326: HIPAA 構成で既定開始。2.1.327: 「任意のパッケージを実行する」allow ルールの無視を拡大、課金分類器へのフォールバック削除の予告（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
@@ -187,7 +196,7 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
 - 解決済み: 「対応プランと対応モデル」。全プラン、モデルはプロバイダ別（現状の節を参照）（[[sources/docs/2026-10-10-permission-modes]]）。
 - 解決済み: headless（`claude -p`）での連続拒否時の挙動。engineering 記事（公開時点）は「終了する」、docs は「そのアクションは実行されず、Claude は作業を続け、実行は止まらない」。docs を正とする（[[sources/engineering/2026-03-25-claude-code-auto-mode]]、[[sources/docs/2026-10-10-permission-modes]]）。
 - 解決済み: 既定化の範囲。ブログ（2026-08-07、公開時点）は Pro、Max、Team のみ既定化し他は opt-in としていたが、docs は全プラン・全プロバイダで v2.1.283 以降の組み込みの開始モードとする。docs を正とする（[[sources/claude-blog/2026-08-07-auto-mode-default-in-claude-code]]、[[sources/docs/2026-10-10-permission-modes]]）。
-- 未解決: ブログの課金停止（分類器オーバーヘッド）が現在も有効か。docs には記載が無く、pricing は未確認。
+- 解決済み（2026-12-04）: ブログの課金停止（分類器オーバーヘッド）が現在も有効か。docs の課金ページは、サーバー側審査がオンの場所では課金なし、審査が届かず自前分類器にフォールバックしたセッションでは利用者のアカウントでトークン使用として課金、とプランではなく審査の有無で書いている。Pro、Max、Ultra、Team では通知が出ない。ブログの停止は審査がオンの範囲で有効で、フォールバック時は従来どおり課金される。Enterprise などでの既定化後の課金停止の時期は docs に記載が無い。pricing（2026-12-04 取得分）にも分類器の課金の記載は無い（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]、[[sources/claude-blog/2026-08-07-auto-mode-default-in-claude-code]]）。
 - 未解決: 性能数値（FPR 0.4%、overeager の FNR 17%、合成 exfil の FNR 5.7%）が、分類器が Sonnet 5 になった現行でも当てはまるか。docs に性能数値の記載は無い。公開時点の値として残す（[[sources/engineering/2026-03-25-claude-code-auto-mode]]、[[sources/docs/2026-10-10-permission-modes]]）。
 - 未解決: auto mode の段階（プレビュー等）。docs の2ページに記載が無く、一般提供かどうかは明記されていない。「全ユーザー・全プラン」「組み込みの開始モード」とのみ書かれている（[[sources/docs/2026-10-10-permission-modes]]、[[sources/docs/2026-10-10-auto-mode-config]]）。
 - 解決済み（2026-11-07）: `CLAUDE_CODE_AUTO_MODE_MODEL` と docs の分類器モデルの記述の関係。2026-10-10 取得分には記載が無かったが、再取得で docs に記載を確認した（v2.1.302 以降、フルのモデル ID、既定は Sonnet 5）。クライアント側分類器のモデルを選ぶ変数で、サーバー審査のモデルは変えない旨は CHANGELOG の記述（[[sources/gh-changelog/2026-10-18-v2-1-302]]、[[sources/docs/2026-11-07-permission-modes]]）。なお分類器モデルの選択表に `ANTHROPIC_DEFAULT_SONNET_MODEL` が現れる。2026-10-10 の要約にあった第三者プロバイダの `ANTHROPIC_DEFAULT_OPUS_MODEL` の記述は、今回の取得範囲では見ておらず、現行かは未確認。
@@ -197,5 +206,6 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
   - docs（2026-11-07 取得）: サーバーが「セッションを審査しない」場合（結果なしの完了、または審査しないとの回答。gateway が審査を落とす場合を含む）は、自前の分類器リクエストへフォールバックする。サーバーが「アクションに判定を返さない」場合は実行せず拒否する。feature flag を取得しないセッションは v2.1.282 以降、既定でサーバーに聞く。`CLAUDE_CODE_AUTO_MODE_SERVER=0` は常に自前の分類器を使う変数。「尋ねる」という挙動の記述は、読んだ範囲に無い。
   - 判断: 条件は部分的に重なる（gateway 経由、サーバーが審査しない場面）が、docs の「審査しない→フォールバック」と CHANGELOG の「確認できない→フォールバックなし」が同じ場面を指すのかは、原文からは決められない。docs が 2.1.319 の変更を反映していない可能性（docs の更新遅れ）も、条件の違いである可能性も残る（どちらも推測）。docs は 2.1.319 に言及しておらず、同版のバージョン注記も見つからなかった。docs 側に更新が入ったときに再確認する。それまで現状の節は、CHANGELOG 2.1.319 と docs の両方を併記する。
   - 2026-12-04 の再取得: docs の該当文は「Claude Code can fall back to its own classifier requests」で、その分類器リクエストが課金される口座向けに課金ページへの案内が付く。2.1.319 の「尋ねるか拒否」、2.1.327 のフォールバック削除予告への言及は無く（grep で 2.1.319／2.1.327／2.1.332 の言及ゼロを確認）、決着しなかった。docs は現状ではフォールバックを残している記述で、CHANGELOG は条件付きで廃止・廃止予告という記述。docs を現状とみなす一方、docs の更新遅れの可能性は残る（推測）。11-07 の要約は「フォールバックする」と書いており、語尾が「can」に変わったのか要約の言い換えなのかは原文を保存していないため確認できない（[[sources/docs/2026-12-04-permission-modes]]）。
+  - 2026-12-04 の課金ページによる整理（[[sources/docs/2026-12-04-auto-mode-classifier-billing]]）: 課金ページの通知は 2.1.327 の「フォールバック削除予告」の通知と同じ性格と読める（推測）。現行ではフォールバックは残り、対話では保留して Enter で続行を確認し、非対話では続行する。この「確認してから続行」が CHANGELOG の「尋ねる」に当たる可能性がある。一方、2.1.319 の「フォールバックは無くなった」（テレメトリや feature flag オフ時）と、ページの「非対話では auto mode のまま続く」は完全には整合せず、完全な解決ではない。docs の課金ページは 2.1.319 の条件に触れていない。docs を現状とし、2.1.319 は CHANGELOG の主張として併記。フォールバック削除のリリースが出たら再確認する。
 - 未解決（2026-12-04 更新）: サードパーティ上の対応モデル。docs（2026-10-10、11-07、12-04 の 3 回とも）は Bedrock、Agent Platform、Foundry、Claude apps gateway で「Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、Fable のみ」。CHANGELOG 2.1.328（2026-11-19 公開）は同じ 4 つで Opus 4.6／Sonnet 4.6 も可とする。2.1.332 は Sonnet 5／5.5 への移行で既定開始とし、こちらは docs と矛盾しない。docs を現状とし、2.1.328 の記述は「CHANGELOG の主張」として併記する。docs が未更新なのか、CHANGELOG の対象（plan や Bash プロンプトでの提案など、一部の経路）が別なのかは、どちらの出典からも決められない（推測）。次回の docs 再取得か 2.1.329 以降の CHANGELOG で再確認する（[[sources/docs/2026-12-04-permission-modes]]、[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 - 解決済み（2026-12-04）: HIPAA 構成の組織での auto mode の既定（2.1.326）。docs が、v2.1.326 以降の terminal と VS Code は auto、v2.1.285〜v2.1.325 は Manual と明記し、CHANGELOG と整合する。CHANGELOG にある「組織ポリシー未ロード時も auto で開始し、ロード後にサーバー管理の `defaultMode` を取る」は docs に対応記述が無く、CHANGELOG のみの情報（[[sources/docs/2026-12-04-permission-modes]]、[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。

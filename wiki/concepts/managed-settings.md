@@ -8,6 +8,7 @@ sources:
   - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-server-managed-settings
 ---
 
 # managed settings（管理者による設定の配布と固定）
@@ -28,6 +29,16 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 - docs の本ページには baseline／locked の語が無い。ロックは `allowManaged*Only` などの managed 専用キー、`"merge"` 下では「Locks」の種別として扱われる（[[sources/docs/2026-12-04-managed-settings]]）。
 - キー名の確認: `permissions.blockReadsOutsideWorkingDirectories`、`disableDesktopLocalSessions`、`sandbox.failIfUnavailable`、`sandbox.allowUnsandboxedCommands` は settings reference の索引に実在する（[[sources/docs/2026-12-04-settings-reference-admin-console]]）。`allowManagedDomainsOnly` は正式には `sandbox.network.allowManagedDomainsOnly`（[[sources/docs/2026-12-04-managed-settings]]）。
 - Anthropic-hosted の cloud sessions は MDM やファイルを読まないため server-managed が必要。Claude Tag は server-managed を受け取らない。Cowork は admin console から取得しない（[[sources/docs/2026-12-04-managed-settings]]）。
+
+### docs（Configure server-managed settings）
+
+- 対象は Claude for Teams と Enterprise。設定・編集できるのは Owner と Primary Owner。場所は claude.ai の Organization settings > Claude Code > Managed settings（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- グループ別の設定は Enterprise のみ（Team は組織全体で一律。HIPAA 有効の組織では未対応）。メンバーは最上位ランクの1設定だけを受け取り、設定同士は結合しない。どのグループにも属さない人は catch-all（Everyone else）（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- Enterprise Admin Console（Organization settings > Desktop 3P）とは別機能で、docs は後者を別ガイドに委ねる（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- 管理組織内の優先順は、既定で server-managed を先に、次に endpoint-managed。`managed-settings.json`／MDM と同じ最上位 tier にあり、docs の Deploy managed settings の順序（remote、MDM、ファイル、HKCU）と一致する。ただし gateway 用のログインキー（`forceLoginGatewayUrl`、`gatewayInternalNetworks`、`forceLoginMethod: "gateway"`）は server-managed からは読まれず、MDM／ファイルから読む（[[sources/docs/2026-12-04-server-managed-settings]]、[[sources/docs/2026-12-04-managed-settings]]）。
+- 取得は起動時と1時間ごと。キャッシュは24時間で失効。`forceRemoteSettingsRefresh: true` で取得失敗時に起動を止める。クライアント側の統制で、セキュリティ境界ではない。MDM 管理下の端末は endpoint-managed のほうが強い保証になる（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- `managed-mcp.json` は server-managed では配れない。OS 限定キー（policyHelper、wslInheritsWindowsSettings）も無効（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- 取得されない場合: Console API キー、`apiKeyHelper` のキー、WIF、シェルの `CLAUDE_CODE_USE_*`／既定以外の `ANTHROPIC_BASE_URL`。Cowork も取得しない（[[sources/docs/2026-12-04-server-managed-settings]]）。
 
 ### 記事・CHANGELOG
 
@@ -53,6 +64,7 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 
 ## 変更履歴
 
+- 2026-12-04 — docs の Configure server-managed settings を取り込み、対象プラン、ロール、グループ別設定（Enterprise のみ）、取得とキャッシュ、gateway 用ログインキーの扱いを追記。未解決だった対象プランの項目を解決（[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — docs の Deploy managed settings と settings reference の抜粋を取り込み、配布経路・結合・`/status`・キー名を docs で確認（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）
 - 2026-12-04 — `allowedAdminConsoleOrgUUIDs`、`disableWindowsBashCommandSplit`、managed マーケットプレイスの自動更新予告などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.321〜2.1.328 の CHANGELOG から、managed settings に関わる変更（`autoAllowBashIfSandboxed`、`prependPlugins`／`appendPlugins`、`policyHelper` ほか）を追加（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
@@ -64,4 +76,5 @@ docs（2026-12-04 取得）の記述を先に置き、その後に記事（公�
 - 解決済み（2026-12-04）: 記事のキー名のうち `permissions.blockReadsOutsideWorkingDirectories` は docs に実在する（[[sources/docs/2026-12-04-settings-reference-admin-console]]）。追加された版は未確認（CHANGELOG 2.1.314 は Writes 版。[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - 解決済み（2026-12-04）: CHANGELOG 2.1.331 の `disableDirectMcpSkills` は docs が v2.1.331 以降と一致する。`managedSourcesBehavior` と `/status` の `Skipped sources` は v2.1.242 以降（docs）で、2.1.329〜2.1.336 の範囲外の機能。
 - 未解決: baseline／locked は記事の用語で docs に無い。docs に合わせた対応づけ（ロック＝`allowManaged*Only` など）は推測。
-- 未解決: server-managed settings の対象プランは Teams／Enterprise（server-managed-settings の docs。要約ページ未作成）。グループ別の設定は Enterprise のみ。
+- 解決済み（2026-12-04）: server-managed settings の対象プランは Teams／Enterprise、グループ別の設定は Enterprise のみ（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- 未解決: Claude apps gateway が IdP グループ別に managed settings を配るかは、server-managed-settings のページに記述が無い。gateway の CHANGELOG 要約には `managed.policies[]` や upstream の `groups` があるが、同一機能かは確認できていない。

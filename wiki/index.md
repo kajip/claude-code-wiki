@@ -1,6 +1,6 @@
 # Index
 
-最終更新: 2026-12-04（要約 104・概念 43）
+最終更新: 2026-12-04（要約 106・概念 43）
 
 ## 状態
 
@@ -73,6 +73,8 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5]] — Claude Code のシステムプロンプトを 80% 超削った経緯と、CLAUDE.md・skills の整え方（2026-07-24）
 
 ### docs
+- [[sources/docs/2026-12-04-server-managed-settings]] — Configure server-managed settings。対象は Teams／Enterprise、編集は Owner／Primary Owner、グループ別設定は Enterprise のみ、取得と24時間キャッシュ、gateway 経由の配信と起動時の失敗の扱い（公開日不明、取得 2026-12-04）
+- [[sources/docs/2026-12-04-auto-mode-classifier-billing]] — Auto mode classifier request charges。サーバー審査がオンなら分類器は無課金、届かず自前分類器にフォールバックすると利用者のアカウントでトークン課金。通知の挙動、gateway の要件、`CLAUDE_CODE_AUTO_MODE_SERVER=0`（公開日不明。取得 2026-12-04）
 - [[sources/docs/2026-12-04-permission-modes]] — Permission modes の再取得。HIPAA は v2.1.326 以降 auto 既定、サードパーティの対応モデルは docs 不変、フォールバックは「can fall back」、plan モードの `useAutoModeDuringPlan`、サンドボックスとの関係（公開日不明。取得 2026-12-04）
 - [[sources/docs/2026-12-04-auto-mode-config]] — Configure auto mode の再取得。`/auto-mode-setup` の対象プラン拡大、Recently blocked、サーバー側分類器の政策名による拒否、`classifyAllShell` が plan モードにも及ぶ（公開日不明。取得 2026-12-04）
 - [[sources/docs/2026-12-04-managed-settings]] — Deploy managed settings。4つの配布経路と置き場所、`managedSourcesBehavior`（既定 first-wins／merge）、`/status` の `Setting sources`／`Skipped sources`、managed 専用キー（公開日不明、取得 2026-12-04）
@@ -138,12 +140,12 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 形式: `- [[concepts/<slug>]] — 1行要約（出典数）`
 
 - [[concepts/agent-evals]] — エージェントの評価（evals）（出典 7）
-- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 22）
+- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 23）
 - [[concepts/agent-memory]] — エージェントのメモリと dreaming（出典 3）
 - [[concepts/agent-verification]] — エージェントによる検証（verification。テスト3種、verify skill、検証ゲート、検証器の評価）（出典 4）
 - [[concepts/autonomous-replication]] — 自律的な複製（ARA）と AI ワーム（出典 2）
 - [[concepts/claude-api-skill]] — claude-api スキル（出典 11）
-- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 7）
+- [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 8）
 - [[concepts/claude-code-quality-incidents]] — Claude Code の品質低下の報告と原因（2026年3〜4月）（出典 1）
 - [[concepts/claude-fable-5-1]] — Fable 5.1 と Mythos 5.1（価格、effort の既定、安全策、アクセス）（出典 10）
 - [[concepts/claude-fable-5-2]] — Fable 5.2 と Mythos 5.2（価格、速度、effort の既定、安全策、アクセス、Opus 5.5 との使い分け）（出典 7）
@@ -166,7 +168,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[concepts/hooks]] — hooks（設定のフック）（出典 11）
 - [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 6）
 - [[concepts/managed-agents]] — Claude Managed Agents（出典 8）
-- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 5）
+- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 6）
 - [[concepts/mcp]] — MCP（Model Context Protocol）（出典 11）
 - [[concepts/mods]] — mods（Claude Code mods）（出典 10）
 - [[concepts/model-selection]] — モデル選択（Fable・Opus・Sonnet・Haiku の使い分け）と effort の順序（出典 3）

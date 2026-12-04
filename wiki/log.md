@@ -540,3 +540,21 @@
 - 未解決: サードパーティの対応モデル（docs は Sonnet 5 以降・Opus 4.7 以降・Haiku 5.5・Fable のまま。2.1.328 の Opus 4.6／Sonnet 4.6 に当たる記述なし。docs を現状とし両論併記）。2.1.319 のフォールバック（docs は「can fall back」、無判定は拒否。決着せず）。
 - 通読していない節: ブロック既定の一覧、Desktop／Web のモード切替、`dontAsk`、protected paths、critical paths。
 - 候補: auto-mode-classifier-billing.md（分類器の課金。未取得）。提案（未反映）: hooks、managed-settings、subagents。
+
+## [2026-12-04] ingest | docs: Auto mode classifier request charges
+- docs/2026-12-04-auto-mode-classifier-billing を作成（review: pending）。更新: auto-mode。
+- 解決: 分類器の課金停止（ブログ）は、サーバー審査がオンの範囲で有効。届かずに自前の分類器へフォールバックしたセッションは利用者のアカウントで課金される。無料かどうかはプランではなく審査の有無で決まる。
+- 一部解決: 2.1.319 の「尋ねるか拒否」は、対話セッションでのフォールバック前の確認通知に当たる可能性がある（推測）。非対話では待たずに続行するとあり、「フォールバック廃止」とは整合しない。docs を現状とし両論併記。
+- 未確認: Enterprise と Console API key での通知、課金停止の既定化の時期。提案（未反映）: claude-apps-gateway（サーバー審査を通すためのヘッダの素通し）。
+
+## [2026-12-04] ingest | docs: Configure server-managed settings
+- docs/2026-12-04-server-managed-settings を作成（review: pending）。更新: managed-settings、claude-apps-gateway。
+- 解決: 対象は Claude for Teams と Enterprise、編集は Owner と Primary Owner、グループ別設定は Enterprise のみ（HIPAA 有効の組織は未対応）。Enterprise Admin Console（Desktop 3P）とは別の機能。gateway 用のログインキーは server-managed からは読まれない。
+- 未解決: Claude apps gateway が IdP グループ別に managed settings を配るか（このページに記載なし。gateway の docs が必要）。提案（未反映）: enterprise-admin-console に server-managed settings との違いを追記。
+
+## [2026-12-04] lint | wiki 全体の点検（12-04 の取り込み後）
+- 壊れたリンク 0、孤立ページ 0、index の総数は実数と一致（要約 106・概念 43）。ページ内の指示文なし。review: pending は 47 件（14 日超は 29 件。12-04 版で置き換わった旧版を含む）。
+- 規則に反する食い違い: fast-mode（提供範囲を価格ページで閉じている。platform-docs の fast-mode の 12-04 版の取り込みで解決できる）、auto-mode（サードパーティの対応モデルと 2.1.319 のフォールバックは、docs を正として閉じられる）、code-review（現状の「手元の /code-review は CLAUDE.md のみ」が 2.1.333 と矛盾）、claude-fable-5-2（ZDR の記述の条件、行の連結）、managed-settings（ログインキーの例外の書き方）。
+- 出典の無い行: claude-fable-5-2、enterprise-admin-console、model-selection ほか。as-of の遅れ 20 ページ以上。12-04 の Ingest の提案のうち未反映は 17 件。新たに見つかった未取り込み: pricing の Sonnet 5 の脚注（$3／$15 への値上げは行わない）、managed-agents の Session runtime（$0.08／session-hour）と CCU の請求。
+- llms.txt の 275 → 220: 同じ数え方の比較は 10-30 の 264 → 220。What's New の節が一覧から外れたことが主因と推測（ページ自体は残っている）。wiki が参照する docs のページに削除・改名は見つからなかった。11-07 の 275 は数え方を確かめられない。
+- ファイルの修正はまだ行っていない。提案として人間に返した。

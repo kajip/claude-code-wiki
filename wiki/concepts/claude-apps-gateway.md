@@ -10,6 +10,7 @@ sources:
   - sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/docs/2026-12-04-server-managed-settings
 ---
 
 # Claude apps gateway
@@ -41,8 +42,17 @@ sources:
   - 2.1.332: built-in モデル一覧で Sonnet 5.5 が Sonnet 4.5 に代わり2番目に。Claude Desktop は Opus 4.6 を許さないポリシーなら Sonnet 5.5 で開始。2.1.333: ユーザーの spend limit に達したときの 429 に `error.details.error_code: spend_limit_reached`。
   - 2.1.334: `claude gateway --config <file> --check config`（起動せずに設定を検査。起動時は Postgres 接続の前に不正な managed policy を報告）、`pricing.overrides` に `cache_write_5m`、`cache_write_1h`、`long_prompt`（旧キーも有効）、テレメトリの collector や signal の失敗が他の export とモデル要求を遅らせる問題を修正、managed MCP server に `${...}` のプレースホルダーがあると起動時に警告、ログの改善。2.1.330: ゲートウェイにサインインしたターミナルのサブエージェントの進捗サマリを短いメモから書く。
 
+## docs（Configure server-managed settings）より（2026-12-04 取得）
+
+- 自己ホストの gateway は、Bedrock、Google Cloud の Agent Platform、Foundry、Claude Platform on AWS の構成で、server-managed settings と同等のリモート配信を担う。gateway にサインインしたクライアントは `api.anthropic.com` ではなく gateway から取得する（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- 起動時の取得失敗: gateway のクライアントは必ず取得を待ち、到達できなければエラーで終了する（キャッシュにフォールバックしない）。例外は、対話的な起動で gateway が `401` を返した場合で、`Cloud gateway session expired — run /login to reconnect.` を出して未サインインで開く。`claude auth` は除外。1時間ごとのバックグラウンド更新は両経路とも fail-open（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- gateway サインインでは承認ダイアログが出る。承認は gateway ごとに1回で、設定が変わるか別の gateway か新しい証明書を受け入れたときに再表示（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- `forceLoginGatewayUrl`、`gatewayInternalNetworks`、`forceLoginMethod: "gateway"` は server-managed settings からは読まれず、MDM／ファイルから読む（[[sources/docs/2026-12-04-server-managed-settings]]）。
+- IdP グループ別に managed settings を配るという記述は、このページには無い。グループ別の設定（Enterprise のみ）は claude.ai の admin console の機能で、SCIM で同期したグループかカスタムグループを使う（[[sources/docs/2026-12-04-server-managed-settings]]）。
+
 ## 変更履歴
 
+- 2026-12-04 — docs の server-managed settings から、gateway 経由の配信と起動時の失敗の扱いを追記（[[sources/docs/2026-12-04-server-managed-settings]]）
 - 2026-12-04 — 2.1.329〜2.1.336 のゲートウェイの変更（`oidc.groups_jsonpath`、`--check config`、`spend_limit_reached` ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.323〜2.1.328: `attributionProject`、ヒントヘッダー、`maxEffortLevel` 警告、`/v1/models` の `max_input_tokens`（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-06 — 2.1.317〜2.1.319: コストレポート API、プール予算の優先設定、`login_notice`、`assume_role`、ログの JSON 化ほか（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）
@@ -55,4 +65,5 @@ sources:
 
 ## 未解決・矛盾
 
-- ゲートウェイの全体像を説明する一次情報（docs）はまだ取り込んでいない。週次の docs Check で補う。
+- ゲートウェイの全体像を説明する一次情報（docs の claude-apps-gateway ページ）はまだ取り込んでいない。週次の docs Check で補う。
+- 未解決: gateway が IdP グループ別に managed settings を配る点は、CHANGELOG の `managed.policies[]` と upstream の `groups` から推測されるが、server-managed-settings の docs には記述が無く未確認（[[sources/docs/2026-12-04-server-managed-settings]]）。
