@@ -508,3 +508,35 @@
 
 ## [2026-12-04] skip | Understanding the business value of Claude Code
 - claude-blog（12-03）。Anthropic がスポンサーの IDC 調査の要約で、販促の数値が中心のため見送り（人間の了承済み）。
+
+## [2026-12-04] ingest | docs の再取得: Projects
+- docs/2026-12-04-claude-projects を作成（review: pending）。更新: projects。
+- 解決: Team／Enterprise の提供（public beta の対象に加わった。platform-docs 11-30 と整合）。「1日200スレッド」は現行 docs に記載が無い（廃止か非掲載かは不明）。
+- 差分: Remote Control の要件が v2.1.280 から v2.1.302 以降に。Owner が 3 つの設定で有効化する組織単位の制御が加わった（10-10 の「組織単位の制御は無い」は古い）。
+- 未確認: 既定モデル（Opus・effort）の記述。ページは grep と部分読みで確認した。
+
+## [2026-12-04] ingest | docs: Code Mode
+- docs/2026-12-04-code-mode を作成（review: pending、recheck: weekly）。更新: code-mode。
+- 確認: 有効化は `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`（プロジェクトの settings では無視）、v2.1.323 以降（クラウドプロバイダは v2.1.331 以降）、gateway・Claude for Government・HIPAA・ZDR は不可、agent teams 併用は v2.1.326 以降、managed settings からはオフのみ可能。
+- 未確認: Claude Platform on AWS が提供先か（2.1.331 は挙げるが docs は例示のみ）。
+- 提案（未反映）: multi-agent-teams、subagents（`tools` に `REPL`）、mcp、hooks、managed-settings、auto-mode、sandboxing への追記。
+
+## [2026-12-04] ingest | docs: managed settings と settings reference（抜粋）
+- docs/2026-12-04-managed-settings と docs/2026-12-04-settings-reference-admin-console を作成（review: pending）。更新: managed-settings、enterprise-admin-console。
+- 解決: 配布経路は4つ（server-managed、MDM、ファイル、HKCU）。既定は `managedSourcesBehavior: "first-wins"`（最上位の1経路のみ、警告なし）、`"merge"` は v2.1.242 以降。ただし sandbox のロック、`allowManagedMcpServersOnly`、`env` などは既定でも全経路から読む（ブログの「他は無視」は単純化）。`/status` の `Setting sources`／`Skipped sources` で確認できる。`enforceAnthropicSignIn`（v2.1.329 以降）。
+- 未解決: Admin Console の対象プランと提供段階（本体のガイドは claude.com/docs 側にあり、台帳に無いので取得していない）、`allowedAdminConsoleOrgUUIDs`（CHANGELOG 2.1.336 のみ）、ブログの baseline／locked と docs のキーの対応（推測）。
+- 提案（未反映）: hooks、mcp、sandboxing、claude-apps-gateway への追記。server-managed settings の docs の要約ページ化。
+
+## [2026-12-04] ingest | A practical guide to shipping with Claude Code
+- claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code を作成（review: pending、recheck: weekly）。concepts/pr-follow-up-and-approvals を新規作成。更新: code-review、agent-verification、context-engineering、long-running-agent-harness。著者は Addy Osmani（取り込みは人間が了承）。
+- /ship、/steward、PR Steward、Claude Approvals、`.claude/approvals.yml` は記事にしか無く、docs と gh-changelog の要約に記載が無い。
+- 食い違い: 記事の「ローカル /code-review は REVIEW.md を読まない」は 2.1.333（12-01）で変わったと読める。現状は CHANGELOG 側とし、code-review の未解決に残した。
+- 未確認: Claude Ship の docs と発表記事、提供プランと料金、beta の範囲。
+- 提案（未反映）: auto-mode（watch は auto mode でのみ止まらずに動く）、hooks、skills、managed-settings、enterprise-admin-console。
+
+## [2026-12-04] ingest | docs の再取得: Permission modes と Configure auto mode
+- docs/2026-12-04-permission-modes と docs/2026-12-04-auto-mode-config を作成（review: pending）。更新: auto-mode、sandboxing。
+- 解決: HIPAA 構成の既定（v2.1.326 以降は auto で開始、v2.1.285〜v2.1.325 は Manual。CHANGELOG 2.1.326 と一致）。
+- 未解決: サードパーティの対応モデル（docs は Sonnet 5 以降・Opus 4.7 以降・Haiku 5.5・Fable のまま。2.1.328 の Opus 4.6／Sonnet 4.6 に当たる記述なし。docs を現状とし両論併記）。2.1.319 のフォールバック（docs は「can fall back」、無判定は拒否。決着せず）。
+- 通読していない節: ブロック既定の一覧、Desktop／Web のモード切替、`dontAsk`、protected paths、critical paths。
+- 候補: auto-mode-classifier-billing.md（分類器の課金。未取得）。提案（未反映）: hooks、managed-settings、subagents。

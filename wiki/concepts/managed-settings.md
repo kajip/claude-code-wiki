@@ -3,6 +3,8 @@ type: concept
 title: managed settings（管理者による設定の配布と固定）
 updated: 2026-12-04
 sources:
+  - sources/docs/2026-12-04-managed-settings
+  - sources/docs/2026-12-04-settings-reference-admin-console
   - sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
@@ -12,11 +14,22 @@ sources:
 
 ## 概要
 
-組織が Claude Code の設定を中央から配布し、開発者が変更できないよう固定する仕組み。記事は、固定することで文書上の方針が強制されるセキュリティ統制になると説明する（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。現時点の出典はこのブログ記事1件で、docs の managed settings のページは未取り込み。
+組織が Claude Code の設定を中央から配布し、開発者が変更できないよう固定する仕組み。記事は、固定することで文書上の方針が強制されるセキュリティ統制になると説明する（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。docs の Deploy managed settings で仕様を確認した（[[sources/docs/2026-12-04-managed-settings]]）。
 
 ## 現状（as of 2026-12-04）
 
-以下はすべて記事（公開時点の記述）による。仕様は docs を正とするが未確認。
+docs（2026-12-04 取得）の記述を先に置き、その後に記事（公開時点）と CHANGELOG の記述を並べる。仕様は docs を正とする。
+
+### docs（Deploy managed settings）
+
+- 配布経路は4つ。server-managed（claude.ai の admin console か自前の Claude apps gateway）、MDM／OS ポリシー（macOS の plist `com.anthropic.claudecode`、Windows の `HKLM\SOFTWARE\Policies\ClaudeCode` の値 `Settings`）、ファイル（`managed-settings.json`、`managed-settings.d/`、`managed-mcp.json`）、HKCU レジストリ（Windows と WSL）。優先順は remote、MDM、ファイル、HKCU。HKCU は admin source ではない。ファイルの置き場所は macOS `/Library/Application Support/ClaudeCode/`、Linux と WSL `/etc/claude-code/`、Windows `C:\Program Files\ClaudeCode\`（[[sources/docs/2026-12-04-managed-settings]]）。
+- 既定（`"first-wins"`）は、policy key を持つ最上位の1経路だけを使い、他は警告なしで無視する。ただしサンドボックスのロック、`allowManagedMcpServersOnly`、`env`（変数ごと）など一部のキーは全 admin source から読む。`managedSourcesBehavior: "merge"`（v2.1.242 以降）は最上位の経路に置き、リストは和集合、ロックは最も厳しい値、制限系 allowlist は最上位のリスト全体、で結合する。HKCU は結合に加わらない。ログインキー（`forceLoginOrgUUID` ほか）は MDM／ファイルが remote に優先する（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）。
+- `/status` の `Setting sources` 行に `Enterprise managed settings (remote | plist | HKLM | file | drop-ins | HKCU | parent process | helper)` が出る。結合時は `(remote + file, merged)` の形。使われなかった経路は `Skipped sources` 行（v2.1.242 以降）。`claude doctor` は落とされた項目と server-managed の fetch 結果を示す（[[sources/docs/2026-12-04-managed-settings]]）。
+- docs の本ページには baseline／locked の語が無い。ロックは `allowManaged*Only` などの managed 専用キー、`"merge"` 下では「Locks」の種別として扱われる（[[sources/docs/2026-12-04-managed-settings]]）。
+- キー名の確認: `permissions.blockReadsOutsideWorkingDirectories`、`disableDesktopLocalSessions`、`sandbox.failIfUnavailable`、`sandbox.allowUnsandboxedCommands` は settings reference の索引に実在する（[[sources/docs/2026-12-04-settings-reference-admin-console]]）。`allowManagedDomainsOnly` は正式には `sandbox.network.allowManagedDomainsOnly`（[[sources/docs/2026-12-04-managed-settings]]）。
+- Anthropic-hosted の cloud sessions は MDM やファイルを読まないため server-managed が必要。Claude Tag は server-managed を受け取らない。Cowork は admin console から取得しない（[[sources/docs/2026-12-04-managed-settings]]）。
+
+### 記事・CHANGELOG
 
 - 配布経路は3つ: Claude 管理コンソールの server-managed settings、MDM／OS レベルのポリシー、managed settings ファイル。Anthropic-hosted の cloud sessions に届くのは server-managed のみ（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
 - 既定では、ポリシーキーを持つ最初の1経路だけが適用され、他は警告なしで無視される。例: MDM がサンドボックスを有効にし、managed settings ファイルが egress allowlist を持つと、allowlist は適用されない。`managedSourcesBehavior: "merge"` で管理者の経路を結合する。確認は `/status`（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
@@ -40,11 +53,15 @@ sources:
 
 ## 変更履歴
 
+- 2026-12-04 — docs の Deploy managed settings と settings reference の抜粋を取り込み、配布経路・結合・`/status`・キー名を docs で確認（[[sources/docs/2026-12-04-managed-settings]]、[[sources/docs/2026-12-04-settings-reference-admin-console]]）
 - 2026-12-04 — `allowedAdminConsoleOrgUUIDs`、`disableWindowsBashCommandSplit`、managed マーケットプレイスの自動更新予告などを追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.321〜2.1.328 の CHANGELOG から、managed settings に関わる変更（`autoAllowBashIfSandboxed`、`prependPlugins`／`appendPlugins`、`policyHelper` ほか）を追加（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-12-04 — ページを作成。Claude ブログのセキュリティガイドの Chapter 5 を要約（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）
 
 ## 未解決・矛盾
 
-- 未解決: 上記のキー名と「最上位の経路だけ適用」の挙動は記事の記述のみで、docs で未確認。docs の settings／managed settings のページを取り込んで照合する。
-- 未解決: 記事は `permissions.blockReadsOutsideWorkingDirectories` を locked の読み取り制限に挙げる。changelog では `permissions.blockWritesOutsideWorkingDirectories`（2.1.314）が確認済みで、Reads 版の追加時期は未確認（`bwrap` の修正が 2.1.311 にある）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
+- 解決済み（2026-12-04）: 記事の「最上位の経路だけ適用、`merge` で結合、`/status` で確認」は docs と一致する。違いは、docs の経路が4つ（HKCU を含む）であること、`merge` は最上位の経路に置く必要があること、一部のキーは既定でも全 admin source から読まれること（記事の「他は無視」は単純化）。出典: [[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]、[[sources/docs/2026-12-04-managed-settings]]。
+- 解決済み（2026-12-04）: 記事のキー名のうち `permissions.blockReadsOutsideWorkingDirectories` は docs に実在する（[[sources/docs/2026-12-04-settings-reference-admin-console]]）。追加された版は未確認（CHANGELOG 2.1.314 は Writes 版。[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
+- 解決済み（2026-12-04）: CHANGELOG 2.1.331 の `disableDirectMcpSkills` は docs が v2.1.331 以降と一致する。`managedSourcesBehavior` と `/status` の `Skipped sources` は v2.1.242 以降（docs）で、2.1.329〜2.1.336 の範囲外の機能。
+- 未解決: baseline／locked は記事の用語で docs に無い。docs に合わせた対応づけ（ロック＝`allowManaged*Only` など）は推測。
+- 未解決: server-managed settings の対象プランは Teams／Enterprise（server-managed-settings の docs。要約ページ未作成）。グループ別の設定は Enterprise のみ。

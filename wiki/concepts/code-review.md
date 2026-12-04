@@ -12,6 +12,7 @@ sources:
   - sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification
   - sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328
   - sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336
+  - sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code
 ---
 
 # Code Review
@@ -58,9 +59,13 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
   - 2.1.329: 対象なしの `/code-review`（ほとんどのモデル）は、ブランチ全体を既定ブランチと比べてレビュー（複数コミットのブランチで diff を失う問題も修正）。`/code-review <pr number> --fix` と PR URL は、`gh pr diff` が拒否・失敗したらレビューせず停止。
   - **REVIEW.md（ローカルレビュー）**: 2.1.333 でリポジトリの既定ブランチのルートの REVIEW.md に従う。2.1.334 でコミットされた変更より上位のフォルダの REVIEW.md にも従う。2.1.335 で、変更のないフォルダだけに REVIEW.md があるリポジトリで "REVIEW.md wasn't followed" と出る問題を修正。
   - 2.1.334: [Code Review] 設定の "Add a repository" ダイアログで、GitHub 名に大文字のある登録済みリポジトリを選べてしまう問題の修正と、Repositories 表に GitHub 組織経由のレビューレベルの表示（管理画面）。
+- 手元の `/code-review` の使い方（記事の値、公開 2026-11-24）: `/code-review high 1234`、`--fix`、`--comment 1234`、`ultra`（クラウド。claude.ai のログインが要り、プランと別課金の可能性）。effort は low から max で、low は確度の高い指摘のみ。最後に使ったレベルを覚える。`--fix` の編集は、バックグラウンドのレビュー中は `/rewind` で戻せないことがある。`/ship` は PR 作成時に `/code-review` を呼ぶ（Code Review で済みなら省略）。これらの引数と `ultra` は記事にしか無く、docs の要約には無い（`code-review-local` は未取得）（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
+- 記事の REVIEW.md の運用: Code Review は PR 自身の REVIEW.md を読まず、パスの除外や nit の上限は既定ブランチが保護されているときだけ有効（docs と一致）。記事は「ローカル `/code-review` は REVIEW.md を読まない」と書くが、2.1.333 以降は読む（下の未解決を参照）。ルール化の基準は「2 件以上の PR で繰り返したもの＋人の承認」（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
+- 承認や PR のフォローアップ（PR Steward、Claude Approvals、`/ship`）は [[concepts/pr-follow-up-and-approvals]] に分けた（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）。
 
 ## 変更履歴
 
+- 2026-11-24 — claude.dev が `/code-review` の手元での使い方と REVIEW.md の運用を公開。取り込みは 2026-12-04（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]）
 - 2026-12-04 — 2.1.329〜2.1.335 の `/code-review`（既定ブランチ比較、REVIEW.md 対応）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.328: `/code-review` が報告範囲をバグと CLAUDE.md 違反に絞り、重要度を付ける。2.1.323: 管理設定に Download CSV（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-11-16 — claude.dev が検証の記事を公開。主レビュアーの調整、コミット単位のレビュー、レビュアー評価の指標を追記（[[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]]）
@@ -73,6 +78,7 @@ Claude が GitHub の PR を自動でレビューする機能。複数エージ�
 
 ## 未解決・矛盾
 
+- ローカル `/code-review` と REVIEW.md: 記事（2026-11-24）は「読まない」、gh-changelog は 2.1.333（2026-12-01 JST）で既定ブランチのルートの REVIEW.md に従い、2.1.334 で上位フォルダにも従うと記す。時系列の違いと読めるため、現状は gh-changelog 側。記事が後に更新されたかは未確認（[[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
 - 研究プレビュー期の仕様・提供範囲・料金は、wiki に一次資料が無く未確認（プレビュー時の対象プランなど）。
 - 解決済み: 費用の仕組み（docs の code-review-costs）は取得した（2026-10-16）。残り: Enterprise クレジットの詳細条件、および1レビューあたりの金額の数値は docs に無く未確認。
 - 食い違いは今のところ無し（docs 下位ページ取得後も、記事と docs の値の食い違いは見つからなかった。docs が記事より詳しい点は上記の現状に反映）。ブログは「Admins」、docs は「Owner」と表記（同じ役割を指すと推測）。

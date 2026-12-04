@@ -5,6 +5,7 @@ updated: 2026-12-04
 sources:
   - sources/engineering/2026-05-25-how-we-contain-claude
   - sources/engineering/2026-04-08-scaling-managed-agents
+  - sources/docs/2026-12-04-permission-modes
   - sources/docs/2026-10-10-sandboxing
   - sources/gh-changelog/2026-10-16-v2-1-299-to-2-1-301
   - sources/gh-changelog/2026-10-21-v2-1-303-to-2-1-305
@@ -60,6 +61,14 @@ docs の Bash サンドボックスのページを仕様の正として更新し
 - `permissions.blockWritesOutsideWorkingDirectories`（2.1.314）: Write、Edit、NotebookEdit が、あらゆる permission mode で作業ディレクトリ外を拒否する。`claude -p --resume`／`--continue` で入った worktree にサンドボックス保護が適用されない問題も修正。`sandbox.excludedCommands` の説明は「呼び出し内のすべてのコマンドが該当する必要がある」に修正（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 - Linux: Ubuntu の AppArmor によるユーザー名前空間の制限が bubblewrap の起動を妨げるとき、`/sandbox` と起動警告が原因と解除方法を示す（2.1.310）。`permissions.blockReadsOutsideWorkingDirectories` オン時に `bwrap: Can't create file` で失敗する問題を修正（2.1.311）（[[sources/gh-changelog/2026-10-31-v2-1-306-to-2-1-316]]）。
 
+### 権限モードのページから（docs、2026-12-04 取得）
+- 役割分担: 権限モードは「聞くかどうか」、Bash サンドボックスと外側の隔離は「実行後に届く範囲」を決める。サンドボックスと auto mode は独立に動き、組み合わせられる。ローカルで分類器なしにプロンプトを減らすなら、`claude --permission-mode default` のあと `/sandbox` で auto-allow。設定ファイルからは `sandbox.enabled` と `sandbox.autoAllowBashIfSandboxed`。完全無人の `--dangerously-skip-permissions` にはコンテナ、VM、sandbox runtime が必須（[[sources/docs/2026-12-04-permission-modes]]）。→ [[concepts/auto-mode]]
+- 認識されたサンドボックス内では、`--dangerously-skip-permissions` の root／sudo 検査は自動で省略される（[[sources/docs/2026-12-04-permission-modes]]）。
+- サンドボックス化コマンドはネットワークに既定で出られない。Claude が必要なホストをコマンドに名指しし、auto mode の分類器がコマンドと一緒に審査し、承認された一覧はそのコマンドだけに有効。接続ごとの分類器リクエストは増えない。ホスト付きのコマンドは allow ルールに一致しても分類器に回る（[[sources/docs/2026-12-04-permission-modes]]）。
+- サーバー審査のセッションでは、サンドボックス化されたシェルコマンドも審査を待ち、フラグが立てばブロックされる（[[sources/docs/2026-12-04-permission-modes]]）。
+- critical-path の `rm`／`rmdir` の検査が見逃す削除は、allow ルール、`bypassPermissions`、auto-allow モードが確認なしで承認しうる。サンドボックス化コマンドも作業ディレクトリは消せる。既定では sandboxed command を sandbox 外で再実行でき、allow ルールか `bypassPermissions` がその再実行を確認なしで承認できる。strict sandbox mode で再実行をオフにできる（[[sources/docs/2026-12-04-permission-modes]]）。
+- `permissions.blockReadsOutsideWorkingDirectories`（v2.1.257 以降）は、ファイルを読む Bash コマンドと承認が要る unsandboxed retry をプロンプトにする。サンドボックスがブロックを強制するコマンドには適用されない。`permissions.blockWritesOutsideWorkingDirectories`（v2.1.314 以降）は `Write`／`Edit`／`NotebookEdit` だけを対象とし、シェルコマンド、MCP ツール、hook のプログラムは制限しないため、シェルの書き込み先はサンドボックスで制限する（[[sources/docs/2026-12-04-permission-modes]]）。
+
 ### Claude ブログ「The enterprise guide to securing coding agents」（2026-11-23、公開時点の記述）
 - 実行環境は3つ: local（既定ではユーザーが触れるものすべてに届く。低リスクの作業向け）、local with sandbox（企業にはローカルでも sandbox の強制を推奨）、cloud sessions（タスクごとに VM、GitHub 認証情報は VM の外）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）。
 - sandbox は macOS、Linux、WSL2 で動き、ネイティブ Windows では動かない。`failIfUnavailable` を付けるとネイティブ Windows では起動しない。OSS の sandbox runtime に alpha の Windows 対応がある（docs の「ネイティブ Windows ではサンドボックスなしで実行」と整合し、alpha の記述は記事のみ）（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]、[[sources/docs/2026-10-10-sandboxing]]）。
@@ -84,6 +93,7 @@ docs の Bash サンドボックスのページを仕様の正として更新し
 
 ## 変更履歴
 
+- 2026-12-04 — docs の Permission modes を再取得し、サンドボックスとの関係（auto-allow、per-command allowed domains、unsandboxed retry、`blockWritesOutsideWorkingDirectories`）を追記。サンドボックスページ自体は再取得していない（[[sources/docs/2026-12-04-permission-modes]]）
 - 2026-12-04 — 2.1.330〜2.1.336 のサンドボックス関連（`rm` の承認範囲、macOS の git と CA、起動失敗時の挙動ほか）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.325: sandbox 内 Bash が通常の権限フローに従う既定へ（`sandbox.autoAllowBashIfSandboxed`）。2.1.323〜2.1.328: sandbox の保護強化と書き込み範囲の縮小が続く（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-12-04 — Claude ブログのセキュリティガイド（2026-11-23）を取り込み。3つの実行環境、管理者向けの設定、ネイティブ Windows の alpha 対応（記事のみ）を追記。docs との矛盾は無し（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）

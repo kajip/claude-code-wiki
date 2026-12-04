@@ -1,6 +1,6 @@
 # Index
 
-最終更新: 2026-12-04（要約 97・概念 42）
+最終更新: 2026-12-04（要約 104・概念 43）
 
 ## 状態
 
@@ -56,6 +56,7 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/anthropic-news/2026-02-23-making-of-claude-code]] — 特集「The Making of Claude Code」。clide から Claude CLI、2025-02 の research preview 公開までの開発経緯の証言集（2026-02-23、日は一覧の表示）
 
 ### claude-dev
+- [[sources/claude-dev/2026-11-24-a-practical-guide-to-shipping-with-claude-code]] — PR を開いた後の作業を任せる手引き。/code-review、/ship、/steward、REVIEW.md・verify/steward skill の使い分け、PR Steward と Claude Approvals（beta）の導入手順（2026-11-24）
 - [[sources/claude-dev/2026-11-16-how-the-claude-code-team-thinks-about-verification]] — Claude Code チームの検証の考え方。E2E・property・differential の3種のテストと、verify skill、3ラウンドで人に引き継ぎ、commit gate（off／observe／enforce）、レビュアーの評価（2026-11-16）
 - [[sources/claude-dev/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2]] — Fable 5.2 早期版の1,000エージェント（lead 1＋helper 999）が Git と共有 Postgres だけで Fermat の最終定理の Lean 形式化を28.7時間で再現。sandbox・実行前の分類器・オフライン監視の3層の安全策（2026-11-09）
 - [[sources/claude-dev/2026-11-09-which-claude-model-should-you-build-with]] — Haiku 5.5／Sonnet 5.5／Opus 5.5／Fable 5.2 の使い分け。開始点は Opus 5.5 の medium、effort が先、混在と移行の互換性（2026-11-09）
@@ -72,6 +73,12 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[sources/claude-dev/2026-07-24-new-rules-of-context-engineering-claude-5]] — Claude Code のシステムプロンプトを 80% 超削った経緯と、CLAUDE.md・skills の整え方（2026-07-24）
 
 ### docs
+- [[sources/docs/2026-12-04-permission-modes]] — Permission modes の再取得。HIPAA は v2.1.326 以降 auto 既定、サードパーティの対応モデルは docs 不変、フォールバックは「can fall back」、plan モードの `useAutoModeDuringPlan`、サンドボックスとの関係（公開日不明。取得 2026-12-04）
+- [[sources/docs/2026-12-04-auto-mode-config]] — Configure auto mode の再取得。`/auto-mode-setup` の対象プラン拡大、Recently blocked、サーバー側分類器の政策名による拒否、`classifyAllShell` が plan モードにも及ぶ（公開日不明。取得 2026-12-04）
+- [[sources/docs/2026-12-04-managed-settings]] — Deploy managed settings。4つの配布経路と置き場所、`managedSourcesBehavior`（既定 first-wins／merge）、`/status` の `Setting sources`／`Skipped sources`、managed 専用キー（公開日不明、取得 2026-12-04）
+- [[sources/docs/2026-12-04-settings-reference-admin-console]] — settings reference の抜粋。`enforceAnthropicSignIn`（Admin Console のサインイン要求、v2.1.329 以降）、`forceLoginOrgUUID`（公開日不明、取得 2026-12-04）
+- [[sources/docs/2026-12-04-code-mode]] — Code Mode（実験的・デフォルトオフ）の有効化 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`、要件、提供先、agent teams 併用、制限、組織でのオフ化（公開日不明・取得 2026-12-04）
+- [[sources/docs/2026-12-04-claude-projects]] — Projects（再取得）。Team と Enterprise が対象に加わり、1日200スレッドの記載が無くなった。Remote Control は v2.1.302 以降（公開日 unknown、取得 2026-12-04）
 - [[sources/docs/2026-11-07-permission-modes]] — Choose a permission mode の再取得。サーバー側審査の3通りの結果と `CLAUDE_CODE_AUTO_MODE_SERVER`／`_MODEL` の記載（2026-11-07 取得、公開日不明）
 - [[sources/docs/2026-11-07-errors-auto-mode]] — Error reference の auto mode 2節（判定不能とサーバー無判定）（2026-11-07 取得、公開日不明）
 - [[sources/docs/2026-11-07-claude-projects]] — Projects の提供範囲の再取得（Pro、Max、Ultra で public beta）（2026-11-07 取得、公開日不明）
@@ -131,9 +138,9 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 形式: `- [[concepts/<slug>]] — 1行要約（出典数）`
 
 - [[concepts/agent-evals]] — エージェントの評価（evals）（出典 7）
-- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 20）
+- [[concepts/auto-mode]] — auto mode（権限の自動判定）（出典 22）
 - [[concepts/agent-memory]] — エージェントのメモリと dreaming（出典 3）
-- [[concepts/agent-verification]] — エージェントによる検証（verification。テスト3種、verify skill、検証ゲート、検証器の評価）（出典 3）
+- [[concepts/agent-verification]] — エージェントによる検証（verification。テスト3種、verify skill、検証ゲート、検証器の評価）（出典 4）
 - [[concepts/autonomous-replication]] — 自律的な複製（ARA）と AI ワーム（出典 2）
 - [[concepts/claude-api-skill]] — claude-api スキル（出典 11）
 - [[concepts/claude-apps-gateway]] — Claude apps gateway（出典 7）
@@ -146,30 +153,31 @@ ID ごとに新しい順。形式: `- [[sources/<id>/<日付>-<slug>]] — 1行�
 - [[concepts/claude-sonnet-5-5]] — Claude Sonnet 5.5（出典 8）
 - [[concepts/claude-tag]] — Claude Tag（Claude in Slack）（出典 10）
 - [[concepts/cloud-sessions]] — cloud sessions（Claude Code in the cloud）（出典 12）
-- [[concepts/code-review]] — Code Review（GitHub App による PR の自動レビュー）（出典 9）
-- [[concepts/code-mode]] — Code Mode（Claude が JavaScript を書いてツールを呼ぶ実験的・オプトインのモード。2.1.323〜）（出典 2）
+- [[concepts/code-review]] — Code Review（GitHub App による PR の自動レビュー）（出典 10）
+- [[concepts/code-mode]] — Code Mode（Claude が JavaScript を書いてツールを呼ぶ実験的・オプトインのモード。2.1.323〜）（出典 3）
 - [[concepts/compliance-api]] — Compliance API の対象範囲と GA／ベータの状況（出典 5）
-- [[concepts/context-engineering]] — コンテキストエンジニアリング（Claude 5 世代）（出典 9）
+- [[concepts/context-engineering]] — コンテキストエンジニアリング（Claude 5 世代）（出典 10）
 - [[concepts/cyber-safeguards]] — サイバー・安全策と Cyber Verification Program（出典 21）
 - [[concepts/distillation-defenses]] — 蒸留攻撃への対策（preserved thinking、推論抽出の遮断）（出典 9）
 - [[concepts/effort]] — effort（思考量の設定）（出典 13）
-- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 1）
+- [[concepts/enterprise-admin-console]] — Enterprise Admin Console で管理される組織のサインインと設定の適用（出典 3）
 - [[concepts/enterprise-frontier-safeguards]] — Enterprise Frontier Safeguards（EFS。顧客管理ストレージ、CMEK、自動レビューの opt-in。Claude Code も対応先）（出典 4）
 - [[concepts/fast-mode]] — fast mode（出典 20）
 - [[concepts/hooks]] — hooks（設定のフック）（出典 11）
-- [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 5）
+- [[concepts/long-running-agent-harness]] — 長時間動くエージェントのハーネス（ループ、ロックによる並列化、テストの設計）（出典 6）
 - [[concepts/managed-agents]] — Claude Managed Agents（出典 8）
-- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 3）
+- [[concepts/managed-settings]] — managed settings（管理者による設定の配布と固定。配布経路、baseline／locked、キー名）（出典 5）
 - [[concepts/mcp]] — MCP（Model Context Protocol）（出典 11）
 - [[concepts/mods]] — mods（Claude Code mods）（出典 10）
 - [[concepts/model-selection]] — モデル選択（Fable・Opus・Sonnet・Haiku の使い分け）と effort の順序（出典 3）
 - [[concepts/multi-agent-teams]] — 大規模マルチエージェントチームの協調（共有 DB、タスクツリー）と3層の安全策（出典 4）
 - [[concepts/oss-scanner]] — OSS Scanner（OSS 向けの無償・opt-in の脆弱性発見サービス）（出典 4）
-- [[concepts/projects]] — Projects（作り直された Projects）（出典 5）
+- [[concepts/pr-follow-up-and-approvals]] — PR のフォローアップと承認（Claude Ship、/ship、/steward、PR Steward、Claude Approvals）（出典 1）
+- [[concepts/projects]] — Projects（作り直された Projects）（出典 6）
 - [[concepts/prompt-caching]] — プロンプトキャッシュとセッションの費用（出典 16）
 - [[concepts/routines]] — routines（ルーティン）（出典 6）
 - [[concepts/skills]] — Agent Skills（skills）（出典 8）
-- [[concepts/sandboxing]] — サンドボックスと隔離（封じ込め）の設計と教訓（出典 11）
+- [[concepts/sandboxing]] — サンドボックスと隔離（封じ込め）の設計と教訓（出典 12）
 - [[concepts/subagents]] — サブエージェント（出典 16）
 - [[concepts/unintended-model-actions]] — モデルの意図しない行動と、運用上の安全策（出典 3）
 

@@ -3,6 +3,8 @@ type: concept
 title: auto mode（権限の自動判定）
 updated: 2026-12-04
 sources:
+  - sources/docs/2026-12-04-permission-modes
+  - sources/docs/2026-12-04-auto-mode-config
   - sources/docs/2026-11-07-permission-modes
   - sources/docs/2026-11-07-errors-auto-mode
   - sources/claude-blog/2026-08-07-running-auto-mode-in-production
@@ -31,7 +33,7 @@ sources:
 
 Claude Code の承認を、人ではなくモデルベースの分類器に任せるモード。手動承認と `--dangerously-skip-permissions` の中間にあたる（[[sources/engineering/2026-03-25-claude-code-auto-mode]]）。設計の一次情報は2026-03-25の Engineering 記事で、設定の仕様は docs の設定ページ（[[sources/docs/2026-10-10-auto-mode-config]]）。auto mode の要件・分類器・既定ブロックは docs の Permission modes ページ（[[sources/docs/2026-10-10-permission-modes]]）。
 
-## 現状（as of 2026-11-07）
+## 現状（as of 2026-12-04）
 
 設計の記述は2026-03-25の記事に基づく。数値とモデルは「公開時点の値」。仕様・提供範囲・モデルは docs（[[sources/docs/2026-10-10-permission-modes]]、[[sources/docs/2026-10-10-auto-mode-config]]）を正とする。
 
@@ -72,6 +74,16 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
 - `CLAUDE_CODE_AUTO_MODE_SERVER=0` はサーバーに聞かず常に自前の分類器を使う変数として記載あり（Anthropic API 直結は v2.1.281 以降）。`=1` は直結で審査をオンにする（`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 併用時を除く）。v2.1.282 以降は feature flag を取得しないセッションも既定でサーバーに聞く（[[sources/docs/2026-11-07-permission-modes]]）。
 - `claude -p` と Agent SDK は権限モード未指定なら v2.1.302 以降 Manual（`default`）で開始。対話の terminal／VS Code は v2.1.283 以降 `auto`。プランの列挙に Ultra を含む（Pro、Max、Ultra、Team）（[[sources/docs/2026-11-07-permission-modes]]）。
 - 2.1.319 の変更（フォールバック廃止、尋ねるか拒否、`claude -p` の exit 1）に当たる記述は、この取得分の docs には無い（[[sources/docs/2026-11-07-permission-modes]]、[[sources/docs/2026-11-07-errors-auto-mode]]）。
+
+**docs 再取得（2026-12-04）の auto mode 関連**
+
+- サードパーティ（Bedrock、Google Cloud の Agent Platform、Foundry、サインイン済み Claude apps gateway）上の対応モデルは、docs では引き続き「Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、Fable のみ」。それ以外のモデルでは Manual で始まる。Anthropic API、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed）は Opus 4.6 以降、Sonnet 4.6 以降、Haiku 5.5、Fable。CHANGELOG 2.1.328 の Opus 4.6／Sonnet 4.6 のサードパーティ対応に当たる記述は docs に無い。仕様は docs を正とし、CHANGELOG との食い違いは未解決に残す。2.1.332（Sonnet 5／5.5 に移ると既定開始）は docs の表と矛盾しない（[[sources/docs/2026-12-04-permission-modes]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
+- HIPAA 構成: v2.1.326 以降の terminal と VS Code は auto が既定開始。v2.1.285〜v2.1.325 の対象セッションは Manual（`default`）。docs の開始モード表の順序は、`disableAutoMode` が `"disable"` なら `default`、`claude -p`／Agent SDK は `default`、HIPAA、その他の terminal／VS Code（v2.1.283 以降 `auto`）。組織で外すには `permissions.disableAutoMode: "disable"`（[[sources/docs/2026-12-04-permission-modes]]）。CHANGELOG 2.1.326 の記述と整合し、この件は解決済み。
+- サーバーが審査しないセッション: 原文は「Claude Code can fall back to its own classifier requests」で、その分類器リクエストが課金される口座向けに別ページ（`auto-mode-classifier-billing.md`）を案内する。判定が返らないアクションは拒否のまま。2.1.319 の「尋ねるか拒否」、2.1.327 の「フォールバック削除予告」への言及は無い（[[sources/docs/2026-12-04-permission-modes]]）。
+- auto mode が使えないセッション（設定でオフ、非対応モデル、サーバー側の一時停止）は Manual で始まる。サーバーが auto mode を拒否したセッションは終了まで auto がオフ（[[sources/docs/2026-12-04-permission-modes]]）。
+- plan モード: auto mode が使え `useAutoModeDuringPlan`（既定オン）なら、分類器が critical-path 削除以外のシェルコマンドを審査する。「Yes, and use auto mode」で計画を承認すると auto で開始（[[sources/docs/2026-12-04-permission-modes]]）。
+- `/auto-mode-setup` の対象は Pro、Max、Ultra、Team、Enterprise、Console API key（Enterprise と Console API key は v2.1.283 以降）。拒否の一覧タブの名称は **Recently blocked**。サーバー側分類器が広い政策名（`[Destructive or Unwanted Actions]` など 5 種）で拒否することがある（[[sources/docs/2026-12-04-auto-mode-config]]）。
+- サンドボックスとの関係の追加分: サーバー審査のセッションでは、サンドボックス化コマンドも審査を待ち、フラグが立てばブロックされる。`classifyAllShell` は plan モードの分類器審査中にも効く（[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-auto-mode-config]]）。→ [[concepts/sandboxing]]
 
 **Claude ブログ（2026-08-07）の記述（公開時点・Anthropic 側の主張）**
 
@@ -131,12 +143,12 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
 **2.1.317〜2.1.319 の変更（changelog）**
 
 - テレメトリや feature flag がオフ（LLM ゲートウェイ経由を含む）のとき、サーバーが確認できない呼び出しは尋ねるか拒否になり、組み込み分類器へのフォールバックは無くなった。維持するには `CLAUDE_CODE_AUTO_MODE_SERVER=0`。Bedrock、Vertex、Foundry は変更なし（2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
-- docs（2026-11-07 取得）との照合: 上記のフォールバック廃止は、docs の「セッションを審査しない場合は自前の分類器へフォールバック」と食い違うか、条件が違うだけか、現時点では決められない（未解決・矛盾の末尾を参照）。
+- docs（2026-11-07 取得）との照合: 上記のフォールバック廃止は、docs の「セッションを審査しない場合は自前の分類器へフォールバック」と食い違うか、条件が違うだけか、現時点では決められない。2026-12-04 の再取得でも決まらなかった（未解決・矛盾の末尾を参照）。
 - ゲートウェイ経由で `CLAUDE_CODE_AUTO_MODE_SERVER=1` は `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` 設定下でもサーバー側チェックをオンにする。managed settings が後者を設定するなら `1` も設定が必要。プロジェクトの settings やプラグインは、プロジェクト外でオフにしたサーバー側チェックを再びオンにできない（2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
 - `claude -p` は、安全判定が得られずアクションが拒否されたとき text／JSON 出力で exit 1（以前は 0）。permission rules や `autoMode` 設定が非常に大きいときは理由を説明し、`autoMode` の deny ルールが無ければ terminal で尋ねる（2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
 - ゲートウェイが server-side safety check に 403／422 を返すと毎ターン失敗する問題の修正（2.1.317）、サブエージェントのツール呼び出しに答えが無いときの通知（2.1.317）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
 - 関連: `permissions.denyInsteadOfPrompting`（権限プロンプトで待つ呼び出しを拒否して続行。2.1.319）、`sed` が accept-edits／auto mode で権限チェックを飛ばす問題の修正（2.1.319）（[[sources/gh-changelog/2026-11-06-v2-1-317-to-2-1-319]]）。
-- 対応プロバイダ・モデルの拡大（2.1.328、11-19 JST 公開）: Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、Claude apps gateway 上の Opus 4.6 と Sonnet 4.6 でも auto mode を使える。モード未設定の対話セッションはそれで開始する。そのモデルでは plan モードと Bash プロンプトも auto mode を使い、提案する（`disableAutoMode` で両方オフ）（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。上の docs の対応モデル表（サードパーティは Sonnet 5 以降、Opus 4.7 以降）より広い。docs の再取得が必要。
+- 対応プロバイダ・モデルの拡大（2.1.328、11-19 JST 公開）: Bedrock、Google Cloud の Agent Platform、Microsoft Foundry、Claude apps gateway 上の Opus 4.6 と Sonnet 4.6 でも auto mode を使える。モード未設定の対話セッションはそれで開始する。そのモデルでは plan モードと Bash プロンプトも auto mode を使い、提案する（`disableAutoMode` で両方オフ）（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。上の docs の対応モデル表（サードパーティは Sonnet 5 以降、Opus 4.7 以降）より広い。docs は 2026-12-04 の再取得でも表を変えていない（未解決・矛盾を参照）。
 - HIPAA 構成（2.1.326、11-17 JST）: Claude Code + Cowork の HIPAA 構成の組織の terminal と VS Code セッションは auto mode が既定開始に変わった（`disableAutoMode` でオフ）。Anthropic API への直接接続では、サーバー側の分類器が他組織と同様にアクションをチェックする。モード未設定で組織ポリシーが未ロードのときも auto で開始し、設定ロード後はサーバー管理の `defaultMode` を取る（設定が失敗し保存コピーが無く、ポリシーも失敗または必須のときは Manual）（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
 - allow ルールの扱い（2.1.326、2.1.327）: プログラム名の無いもの、`$HOME` で始まるものなどのワイルドカード shell allow ルールは無視され、安全チェックが判定する。Windows のバックスラッシュパスのプログラムへのワイルドカード allow ルールは判定対象になった（`.\` 始まりは復元予定）。2.1.327 でさらに、`Bash(pnpm dlx *)` のような「任意のパッケージを実行する」ルールとそのパス・バージョン形式も無視される。managed の `autoMode.environment` に `"$defaults"` が無いと、Desktop と Agent SDK アプリでも組み込みの全エントリを置換する（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
 - 課金対象の分類器へのフォールバック（2.1.327）: 通知が、今後のリリースでフォールバックを削除すると伝える。分類したかったアクションは尋ねるか拒否される（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
@@ -148,6 +160,7 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
 
 ## 変更履歴
 
+- 2026-12-04 — docs（Permission modes と Configure auto mode）を再取得。HIPAA の既定を docs で確認（v2.1.326 以降 auto。解決済み）。サードパーティ対応モデルと 2.1.319 の関係は docs の記述が変わらず、未解決のまま。plan モードの `useAutoModeDuringPlan`、`/auto-mode-setup` の対象プラン、Recently blocked などを追記（[[sources/docs/2026-12-04-permission-modes]]、[[sources/docs/2026-12-04-auto-mode-config]]）
 - 2026-12-04 — 2.1.329〜2.1.336 の auto mode の変更（第三者クラウドでの既定開始、git status の頻度、審査範囲の拡大）を追記（[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）
 - 2026-11-19 — 2.1.328: Bedrock、Agent Platform、Foundry、Claude apps gateway の Opus 4.6／Sonnet 4.6 に auto mode。2.1.326: HIPAA 構成で既定開始。2.1.327: 「任意のパッケージを実行する」allow ルールの無視を拡大、課金分類器へのフォールバック削除の予告（[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）
 - 2026-12-04 — Claude ブログのセキュリティガイド（2026-11-23）を取り込み。判断層としての位置づけ、既定の開始モード（docs と整合）、Trajectory Labs と Shade の数値を追記。仕様の食い違いは無し（[[sources/claude-blog/2026-11-23-enterprise-guide-to-securing-coding-agents]]）
@@ -183,4 +196,6 @@ Claude Code の承認を、人ではなくモデルベースの分類器に任�
   - CHANGELOG（2.1.319）: テレメトリや feature flag がオフ（LLM ゲートウェイ経由を含む）のとき、サーバーが確認できない呼び出しは尋ねるか拒否になり、組み込み分類器へのフォールバックは無い。維持するには `CLAUDE_CODE_AUTO_MODE_SERVER=0`。Bedrock、Vertex、Foundry は変更なし。
   - docs（2026-11-07 取得）: サーバーが「セッションを審査しない」場合（結果なしの完了、または審査しないとの回答。gateway が審査を落とす場合を含む）は、自前の分類器リクエストへフォールバックする。サーバーが「アクションに判定を返さない」場合は実行せず拒否する。feature flag を取得しないセッションは v2.1.282 以降、既定でサーバーに聞く。`CLAUDE_CODE_AUTO_MODE_SERVER=0` は常に自前の分類器を使う変数。「尋ねる」という挙動の記述は、読んだ範囲に無い。
   - 判断: 条件は部分的に重なる（gateway 経由、サーバーが審査しない場面）が、docs の「審査しない→フォールバック」と CHANGELOG の「確認できない→フォールバックなし」が同じ場面を指すのかは、原文からは決められない。docs が 2.1.319 の変更を反映していない可能性（docs の更新遅れ）も、条件の違いである可能性も残る（どちらも推測）。docs は 2.1.319 に言及しておらず、同版のバージョン注記も見つからなかった。docs 側に更新が入ったときに再確認する。それまで現状の節は、CHANGELOG 2.1.319 と docs の両方を併記する。
-- docs の対応モデル表（サードパーティは Sonnet 5 以降、Opus 4.7 以降。取得日 2026-10-10／11-07）と、CHANGELOG 2.1.328 の Opus 4.6／Sonnet 4.6 のサードパーティ対応が食い違う。docs が未更新か、表の対象が別かは未確認。出典: [[sources/docs/2026-10-10-permission-modes]]、[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]。docs を再取得して確認する。
+  - 2026-12-04 の再取得: docs の該当文は「Claude Code can fall back to its own classifier requests」で、その分類器リクエストが課金される口座向けに課金ページへの案内が付く。2.1.319 の「尋ねるか拒否」、2.1.327 のフォールバック削除予告への言及は無く（grep で 2.1.319／2.1.327／2.1.332 の言及ゼロを確認）、決着しなかった。docs は現状ではフォールバックを残している記述で、CHANGELOG は条件付きで廃止・廃止予告という記述。docs を現状とみなす一方、docs の更新遅れの可能性は残る（推測）。11-07 の要約は「フォールバックする」と書いており、語尾が「can」に変わったのか要約の言い換えなのかは原文を保存していないため確認できない（[[sources/docs/2026-12-04-permission-modes]]）。
+- 未解決（2026-12-04 更新）: サードパーティ上の対応モデル。docs（2026-10-10、11-07、12-04 の 3 回とも）は Bedrock、Agent Platform、Foundry、Claude apps gateway で「Sonnet 5 以降、Opus 4.7 以降、Haiku 5.5、Fable のみ」。CHANGELOG 2.1.328（2026-11-19 公開）は同じ 4 つで Opus 4.6／Sonnet 4.6 も可とする。2.1.332 は Sonnet 5／5.5 への移行で既定開始とし、こちらは docs と矛盾しない。docs を現状とし、2.1.328 の記述は「CHANGELOG の主張」として併記する。docs が未更新なのか、CHANGELOG の対象（plan や Bash プロンプトでの提案など、一部の経路）が別なのかは、どちらの出典からも決められない（推測）。次回の docs 再取得か 2.1.329 以降の CHANGELOG で再確認する（[[sources/docs/2026-12-04-permission-modes]]、[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]、[[sources/gh-changelog/2026-12-04-v2-1-329-to-2-1-336]]）。
+- 解決済み（2026-12-04）: HIPAA 構成の組織での auto mode の既定（2.1.326）。docs が、v2.1.326 以降の terminal と VS Code は auto、v2.1.285〜v2.1.325 は Manual と明記し、CHANGELOG と整合する。CHANGELOG にある「組織ポリシー未ロード時も auto で開始し、ロード後にサーバー管理の `defaultMode` を取る」は docs に対応記述が無く、CHANGELOG のみの情報（[[sources/docs/2026-12-04-permission-modes]]、[[sources/gh-changelog/2026-11-19-v2-1-321-to-2-1-328]]）。
